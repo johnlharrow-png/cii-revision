@@ -43,12 +43,14 @@ header .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;a
 #crumb{display:flex;gap:8px;flex-wrap:wrap}
 /* readiness rows */
 #scale{display:grid;gap:6px;margin-top:24px;max-width:900px}
-#scale .r{display:grid;grid-template-columns:44px minmax(0,1fr) 48px;gap:12px;align-items:center;text-decoration:none;font-size:15px}
+#scale .r{display:grid;grid-template-columns:44px minmax(0,1fr) 120px;gap:12px;align-items:center;text-decoration:none;font-size:15px}
 #scale .r b{font-weight:700}
 #scale .t{height:12px;background:var(--pan);border-radius:6px;position:relative;overflow:visible}
 #scale .t i{display:block;height:100%;border-radius:6px;background:var(--ink)}
 #scale .t i.hit{background:var(--ok)}
 #scale .t s{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--acc);text-decoration:none}
+#scale .t u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);text-decoration:none}
+#scale .r em{font-style:normal;color:var(--mut);font-size:13px}
 #scale .r span{text-align:right;font-variant-numeric:tabular-nums}
 .hdrow{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-top:10px}
 .hdrow select{min-height:36px;padding:0 8px;border-radius:8px;border:1px solid var(--ln);background:var(--pan);font-size:16px}
@@ -173,14 +175,14 @@ footer{font-size:14px;color:var(--mut)}
    <nav id="crumb"></nav>
   </div>
   <div id="scale" aria-label="Readiness by unit"></div>
-  <div class="hdrow sm mut"><span>Ready = share of each unit's questions you last answered correctly. The orange mark is your target.</span>
+  <div class="hdrow sm mut"><span>Ready = share of each unit's questions you last answered correctly. Black line = CII pass mark; orange = your target.</span>
    <label>Aim for <select id="tgt"><option value="0">the pass mark</option><option value="5">pass mark + 5%</option><option value="10">pass mark + 10%</option><option value="15">pass mark + 15%</option></select></label>
    <span id="sync">Progress is saving on this device…</span></div>
  </div>
 </header>
 <main class="band" style="padding-top:0"><div class="wrap" id="app"></div></main>
 <footer class="band"><div class="wrap">
- <div class="row" style="margin-bottom:14px"><b style="color:var(--ink)">Backup</b><button id="bk-dl">Download progress backup</button><button id="bk-copy">Copy backup</button><label class="sm" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--ln);border-radius:8px;cursor:pointer;background:var(--pan);color:var(--ink)">Restore from backup<input type="file" id="bk-in" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0"></label><span id="bk-msg" class="sm"></span></div>
+ <div class="row" style="margin-bottom:14px"><b style="color:var(--ink)">Backup</b><button id="sy-open" class="go" hidden>Sync between devices</button><button id="bk-dl">Download progress backup</button><button id="bk-copy">Copy backup</button><label class="sm" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--ln);border-radius:8px;cursor:pointer;background:var(--pan);color:var(--ink)">Restore from backup<input type="file" id="bk-in" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0"></label><span id="bk-msg" class="sm"></span></div>
  <p>Questions, flashcards and case studies here are practice material written for this app, not official CII papers. Pass marks shown are the CII's standard pass marks (R01–R04 65%, R05 70%, R06 55%), which the CII can adjust for a paper's difficulty. The real R01–R04 exams also include some multiple-response questions, which this app doesn't have yet. Exams are set on the legislation in force at a stated date and R03, R04 and R06 come with tax tables, so check the exam guide for your sitting on <a href="https://www.cii.co.uk/qualifications/diploma-in-regulated-financial-planning-qualification/">cii.co.uk</a>.</p>
 </div></footer>
 <div id="modal"></div>
@@ -409,7 +411,7 @@ let MG=5;try{const v=localStorage.getItem("cii-margin");if(v!==null&&v!=="")MG=+
 const tg=u=>Math.min(100,((typeof UM!=="undefined"&&UM[u]?.pass)||65)+MG);
 try{const l=JSON.parse(localStorage.getItem(LK)||"null");if(l)U.forEach(u=>{if(l[u.id])P[u.id]=Object.assign(blank(),l[u.id])})}catch(e){}
 let db=null,uid=null,dbReady=false;const dirty=new Set();let tmr=null;
-function save(u){dirty.add(u);try{localStorage.setItem(LK,JSON.stringify(P))}catch(e){}clearTimeout(tmr);tmr=setTimeout(flush,900)}
+function save(u){if(P[u])P[u].t=Date.now();if(typeof syQueue==="function")syQueue();dirty.add(u);try{localStorage.setItem(LK,JSON.stringify(P))}catch(e){}clearTimeout(tmr);tmr=setTimeout(flush,900)}
 async function flush(){if(!db||!dbReady)return;for(const u of [...dirty]){dirty.delete(u);try{await db.doc("data/users/"+uid+"/"+u).set(P[u])}catch(e){dirty.add(u);setSync("Couldn't save to your account just now; progress is kept on this device.")}}}
 function setSync(t){document.getElementById("sync").textContent=t}
 function merge(a,b){const r=blank();Object.assign(r.q,a.q,b.q);for(const k in a.q)if(b.q[k]&&a.q[k][1]>b.q[k][1])r.q[k]=a.q[k];
@@ -469,7 +471,7 @@ function snap(){hot?.snapshot?.(()=>({S:{...S,ai:{}}}))}
 
 /* ---------- header ---------- */
 function drawScale(){const el=document.getElementById("scale");
- el.innerHTML=U.filter(u=>u.qs.length).map(u=>{const v=unitStats(u.id).ready;return `<a class="r" href="#${u.id.toLowerCase()}"><b>${u.id}</b><span class="t"><i class="${v>=tg(u.id)?"hit":""}" style="width:${v}%"></i><s style="left:${tg(u.id)}%" title="Your target ${tg(u.id)}% (pass mark ${u.pass}%)"></s></span><span>${v}%</span></a>`}).join("");
+ el.innerHTML=U.filter(u=>u.qs.length).map(u=>{const v=unitStats(u.id).ready;return `<a class="r" href="#${u.id.toLowerCase()}"><b>${u.id}</b><span class="t"><i class="${v>=tg(u.id)?"hit":""}" style="width:${v}%"></i><u style="left:${u.pass}%" title="CII pass mark ${u.pass}%"></u>${tg(u.id)>u.pass?`<s style="left:${tg(u.id)}%" title="Your target ${tg(u.id)}%"></s>`:""}</span><span>${v}% <em>· pass ${u.pass}%</em></span></a>`}).join("");
  const t=document.getElementById("tgt");if(t)t.value=String(MG)}
 function crumb(){const c=document.getElementById("crumb");
  c.innerHTML=`<a href="#home" style="display:inline-grid;place-items:center;min-height:44px;padding:0 12px;border-radius:8px;${S.unit?"":"background:var(--ink);color:var(--bg);"}text-decoration:none">All units</a>`+U.map(u=>`<a href="#${u.id.toLowerCase()}" style="display:inline-grid;place-items:center;min-height:44px;padding:0 12px;border-radius:8px;text-decoration:none;font-weight:500;${S.unit===u.id?"background:var(--ink);color:var(--bg)":""}">${u.id}</a>`).join("")}
@@ -706,6 +708,56 @@ app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return
 app.addEventListener("change",e=>{if(e.target.id==="cnt"){S.count=+e.target.value;render()}if(e.target.id==="lpick")openLesson(S.unit,e.target.value)});
 document.getElementById("tgt").addEventListener("change",e=>{MG=+e.target.value||0;try{localStorage.setItem("cii-margin",String(MG))}catch(x){}render()});
 if(window.claude?.use)document.getElementById("bk-dl").hidden=true;
+/* ---------- device sync through a secret GitHub Gist (installed app only) ---------- */
+const SK="cii-sync",GH="https://api.github.com",GDESC="CII revision app progress (private)",GFILE="cii-progress.json";
+let SY=null;try{SY=JSON.parse(localStorage.getItem(SK)||"null")}catch(e){}
+let syBusy=false,syAgain=false,syT=null,syLast=0,syErr="";
+const syOn=()=>!!(SY&&SY.token)&&!window.claude?.use;
+const sySave=()=>{try{SY?localStorage.setItem(SK,JSON.stringify(SY)):localStorage.removeItem(SK)}catch(e){}};
+const ghf=(path,opt={})=>fetch(GH+path,{...opt,cache:"no-store",headers:{Authorization:"Bearer "+SY.token,Accept:"application/vnd.github+json",...(opt.body?{"Content-Type":"application/json"}:{})}});
+function ago(t){const s=Math.round((Date.now()-t)/1000);return s<45?"just now":s<3600?Math.round(s/60)+" min ago":Math.round(s/3600)+" h ago"}
+function syUI(msg){if(!syOn())return;setSync(msg||(syErr?syErr:syLast?`Synced across your devices · ${ago(syLast)}`:"Sync is on"))}
+function syQueue(){if(!syOn())return;clearTimeout(syT);syT=setTimeout(syncNow,3000)}
+function syMerge(remote){let changed=false;U.forEach(u=>{const r=remote&&remote[u.id];if(!r||typeof r!=="object")return;const R=Object.assign(blank(),r),L=P[u.id];
+ const newer=(L.t||0)>=(R.t||0)?L:R,older=newer===L?R:L;const m=merge(older,newer);m.t=Math.max(L.t||0,R.t||0);if(JSON.stringify(m)!==JSON.stringify(L)){P[u.id]=m;changed=true}});return changed}
+async function syncNow(){if(!syOn())return;if(syBusy){syAgain=true;return}syBusy=true;syUI("Syncing…");
+ try{
+  if(!SY.id){const r=await ghf("/gists?per_page=100");if(!r.ok)throw r;const g=(await r.json()).find(x=>x.description===GDESC&&x.files&&x.files[GFILE]);if(g){SY.id=g.id;sySave()}}
+  let rem=null;
+  if(SY.id){const r=await ghf("/gists/"+SY.id);if(r.status===404){SY.id=null;sySave()}else{if(!r.ok)throw r;const f=(await r.json()).files?.[GFILE];if(f){const txt=f.truncated?await (await fetch(f.raw_url,{cache:"no-store"})).text():f.content;try{rem=JSON.parse(txt)}catch(e){}}}}
+  const changed=rem&&rem.app==="cii-rev"?syMerge(rem.progress):false;
+  if(!rem||JSON.stringify(rem.progress)!==JSON.stringify(P)){
+   const files={[GFILE]:{content:JSON.stringify({app:"cii-rev",v:1,at:Date.now(),progress:P})}};
+   const r=SY.id?await ghf("/gists/"+SY.id,{method:"PATCH",body:JSON.stringify({description:GDESC,files})}):await ghf("/gists",{method:"POST",body:JSON.stringify({description:GDESC,public:false,files})});
+   if(!r.ok)throw r;const g=await r.json();SY.id=g.id;sySave()}
+  try{localStorage.setItem(LK,JSON.stringify(P))}catch(e){}
+  syLast=Date.now();syErr="";if(changed)render()}
+ catch(e){syErr=e&&e.status===401?"Sync stopped: GitHub didn't accept the token. Set up sync again with a new token.":e&&e.status===403?"Sync paused: GitHub refused the request (check the token has the gist scope).":"Sync couldn't reach GitHub; it will try again."}
+ finally{syBusy=false;syUI();if(syAgain){syAgain=false;syQueue()}}}
+function syModal(){const m=document.getElementById("modal");const on=syOn();
+ m.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="sy-h"><div class="pan" style="max-width:560px"><h3 id="sy-h">Sync between devices</h3>
+ ${on?`<p>Sync is on${SY.login?` for GitHub user <b>${esc(SY.login)}</b>`:""}. Your progress is kept in a secret Gist in your GitHub account and updates automatically.</p><p class="sm mut">${esc(syErr||(syLast?"Last synced "+ago(syLast):""))}</p>
+ <div class="row"><button class="go" id="sy-now">Sync now</button><button id="sy-off">Turn off on this device</button><button id="sy-x">Close</button></div>`
+ :`<ol style="padding-left:20px;margin:0 0 12px">
+  <li><a href="https://github.com/settings/tokens/new?scopes=gist&description=CII%20revision%20sync" target="_blank" rel="noopener">Create a GitHub token</a>. The note and the <b>gist</b> box are filled in for you. Set <b>Expiration</b> to "No expiration" (or a date after your last exam), then click <b>Generate token</b> and copy it.</li>
+  <li>Paste it here and connect.</li>
+  <li>On your other device, open the app and do step 2 with the same token.</li></ol>
+  <label for="sy-tok" class="sm">GitHub token</label>
+  <div class="row" style="margin-top:6px"><input id="sy-tok" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_…" style="flex:1 1 240px;min-height:44px;font-size:16px;padding:0 12px;border-radius:8px;border:1px solid var(--ln);background:var(--pan);color:var(--ink)"><button class="go" id="sy-go">Connect</button><button id="sy-x">Cancel</button></div>
+  <p class="sm" id="sy-msg" style="margin-top:8px"></p>
+  <p class="sm mut">The token is saved only in this app on this device, and it can only read and write your Gists. You can revoke it any time in GitHub settings.</p>`}</div></div>`;
+ const $i=id=>document.getElementById(id),close=()=>{m.innerHTML=""};
+ $i("sy-x").onclick=close;
+ if(on){$i("sy-now").onclick=async()=>{await syncNow();syModal()};$i("sy-off").onclick=()=>{SY=null;sySave();close();setSync("Sync is off. Progress is saved in this browser.")};return}
+ $i("sy-tok").focus();
+ $i("sy-go").onclick=async()=>{const tok=$i("sy-tok").value.trim(),msg=t=>$i("sy-msg").textContent=t;if(!tok)return msg("Paste your token first.");msg("Checking with GitHub…");
+  try{const r=await fetch(GH+"/user",{headers:{Authorization:"Bearer "+tok,Accept:"application/vnd.github+json"}});if(!r.ok)return msg(r.status===401?"GitHub didn't accept that token. Check you copied all of it.":"GitHub said no ("+r.status+"). Try again.");
+   const sc=r.headers.get("x-oauth-scopes");if(sc!==null&&sc!==""&&!/\bgist\b/.test(sc))return msg("That token doesn't have the gist permission. Create one with the link above.");
+   const me=await r.json();SY={token:tok,login:me.login};sySave();msg("Connected. Syncing your progress…");await syncNow();if(syErr)return msg(syErr);render();close()}
+  catch(e){msg("Couldn't reach GitHub. Check your connection and try again.")}}}
+if(!window.claude?.use){const b=document.getElementById("sy-open");b.hidden=false;b.onclick=syModal;
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncNow();else if(syT){clearTimeout(syT);syncNow()}});
+ addEventListener("online",()=>syncNow());setInterval(()=>{if(syOn()&&!syBusy)syUI()},30000)}
 const bkMsg=t=>document.getElementById("bk-msg").textContent=t;
 const bkText=()=>JSON.stringify({app:"cii-rev",v:1,saved:new Date().toString(),margin:MG,progress:P});
 document.getElementById("bk-dl").addEventListener("click",()=>{try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([bkText()],{type:"application/json"}));a.download="cii-revision-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();bkMsg("Backup downloaded. If nothing appeared, use Copy backup instead.")}catch(x){bkMsg("Downloads aren't allowed here; use Copy backup instead.")}});
@@ -721,6 +773,7 @@ addEventListener("hashchange",route);
 function start(d){if(d&&d.S){S=Object.assign(S,d.S,{ai:{}});if(S.unit)location.hash=S.unit.toLowerCase()}
  const h=location.hash.slice(1).toUpperCase();S.unit=UM[h]?h:(d&&d.S?S.unit:null);render();connect();connectAI();loadPapers();loadGuide()}
 hot?.ready?hot.ready(d=>start(d||{})):start(hot?.data??{});
+if(syOn())setTimeout(syncNow,300);
 }
 </script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
