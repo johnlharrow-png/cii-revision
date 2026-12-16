@@ -8,8 +8,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="theme-color" content="#e9eaec" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141517" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f0e6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1a17" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CII Revision">
@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--pan:light-dark(#fff,#1d1f22);--ink:light-dark(#0b0b0c,#eceef0);--mut:light-dark(#55595f,#a4a8ae);--ln:light-dark(#c9ccd1,#33363b);--acc:#ff4f00;--ok:light-dark(#0f7a3a,#4cc47e);--bad:light-dark(#c4161c,#ff6b6b);--soft:light-dark(#f4f5f6,#25282c)}
+:root{color-scheme:light dark;--bg:light-dark(#f5f0e6,#1c1a17);--pan:light-dark(#fffdf8,#26231f);--ink:light-dark(#2e2a25,#ece6dc);--mut:light-dark(#6b6358,#aaa194);--ln:light-dark(#ddd3c2,#3b362f);--acc:light-dark(#b8571f,#e8894f);--ok:light-dark(#2f7a46,#6cc48a);--bad:light-dark(#b3261e,#ff7b72);--soft:light-dark(#efe8db,#2e2a25);--dk:light-dark(#3e4c5e,#33404f);--on:#f2ede4}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -33,10 +33,10 @@ p{margin:0 0 10px}
 a{color:inherit}
 button,select,textarea{font:inherit;color:inherit}
 button{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--ln);background:var(--pan);cursor:pointer}
-button:hover{border-color:var(--ink)}
+button:hover{border-color:var(--dk)}
 button:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-button.go{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:500}
-button.hot{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:500}
+button.go{background:var(--dk);color:var(--on);border-color:var(--dk);font-weight:500}
+button.hot{background:var(--acc);color:light-dark(#fff,#1c1a17);border-color:var(--acc);font-weight:500}
 button[disabled]{opacity:.45;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 header .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:end}
@@ -46,7 +46,7 @@ header .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;a
 #scale .r{display:grid;grid-template-columns:44px minmax(0,1fr) 120px;gap:12px;align-items:center;text-decoration:none;font-size:15px}
 #scale .r b{font-weight:700}
 #scale .t{height:12px;background:var(--pan);border-radius:6px;position:relative;overflow:visible}
-#scale .t i{display:block;height:100%;border-radius:6px;background:var(--ink)}
+#scale .t i{display:block;height:100%;border-radius:6px;background:var(--dk)}
 #scale .t i.hit{background:var(--ok)}
 #scale .t s{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--acc);text-decoration:none}
 #scale .t u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);text-decoration:none}
@@ -60,7 +60,7 @@ header .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;a
 .unit b.code{font-size:34px;line-height:1;letter-spacing:-.02em}
 .unit .nm{font-weight:500;font-size:17px}
 .bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;position:relative}
-.bar i{display:block;height:100%;background:var(--ink)}
+.bar i{display:block;height:100%;background:var(--dk)}
 .bar.acc i{background:var(--acc)}
 @media(max-width:760px){.unit{grid-template-columns:70px minmax(0,1fr)}.unit b.code{font-size:26px}.unit .st,.unit .op{grid-column:1/-1}}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
@@ -68,18 +68,18 @@ header .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;a
 .pan{background:var(--pan);border-radius:12px;padding:clamp(16px,2.5vw,28px)}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;margin:18px 0}
 .tabs button{flex:none;border-radius:999px}
-.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--dk);color:var(--on);border-color:var(--dk)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{border-radius:999px;min-height:40px;padding:6px 14px;font-size:15px}
-.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#1c1a17)}
 /* quiz */
 .qhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .qtext{font-size:clamp(18px,2.2vw,22px);line-height:1.35;font-weight:500;margin:10px 0 18px}
 .opts{display:grid;gap:8px}
 .opts button{text-align:left;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;min-height:52px}
 .opts button b{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--ln);display:grid;place-items:center;font-size:14px}
-.opts button.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.opts button.sel b{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opts button.sel{border-color:var(--dk);box-shadow:inset 0 0 0 1px var(--ink)}
+.opts button.sel b{background:var(--dk);color:var(--on);border-color:var(--dk)}
 .opts button.ok{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
 .opts button.ok b{background:var(--ok);border-color:var(--ok);color:#fff}
 .opts button.bad{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
@@ -89,7 +89,7 @@ header .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;a
 .ai{white-space:pre-wrap;margin-top:10px;padding:12px 14px;border-left:3px solid var(--acc);background:var(--soft);border-radius:0 8px 8px 0}
 .navg{display:flex;flex-wrap:wrap;gap:4px;margin-top:16px}
 .navg button{min-width:40px;min-height:40px;padding:0;font-size:13px;border-radius:6px}
-.navg button.a{background:var(--ink);color:var(--bg)}
+.navg button.a{background:var(--dk);color:var(--on)}
 .navg button.f{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
 .navg button.cur{outline:2px solid var(--acc);outline-offset:1px}
 .timer{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -102,7 +102,7 @@ header .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;a
 .okc{color:var(--ok);font-weight:700}.badc{color:var(--bad);font-weight:700}
 /* flashcards */
 .card{min-height:220px;display:grid;place-items:center;text-align:center;padding:28px;border-radius:14px;background:var(--pan);border:1px solid var(--ln);cursor:pointer;font-size:clamp(18px,2.4vw,24px);line-height:1.35;width:100%}
-.card.back{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card.back{background:var(--dk);color:var(--on);border-color:var(--dk)}
 textarea{width:100%;min-height:160px;font-size:16px;padding:12px;border-radius:8px;border:1px solid var(--ln);background:var(--pan);resize:vertical}
 .case{white-space:pre-wrap;background:var(--soft);padding:16px;border-radius:8px}
 ul.pts{margin:8px 0 0;padding-left:20px}
@@ -115,15 +115,15 @@ ul.pts{margin:8px 0 0;padding-left:20px}
 footer{font-size:14px;color:var(--mut)}
 /* study guide */
 .guide{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;align-items:start}
-.gside{background:var(--ink);color:var(--bg);border-radius:12px;padding:18px 14px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
-.gside h4{margin:16px 6px 2px;font-size:13px;color:light-dark(#b9bcc2,#55595f);font-weight:500;display:flex;justify-content:space-between;gap:8px}
+.gside{background:var(--dk);color:var(--on);border-radius:12px;padding:18px 14px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.gside h4{margin:16px 6px 2px;font-size:13px;color:#aeb8c4;font-weight:500;display:flex;justify-content:space-between;gap:8px}
 .gside h4:first-child{margin-top:0}
 .gside .lo{margin:0 6px 8px;font-weight:500;font-size:15px;line-height:1.35}
 .gside button{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;width:100%;text-align:left;background:none;border:0;color:inherit;border-radius:8px;padding:8px 8px;min-height:40px;font-size:15px;line-height:1.3}
 .gside button:hover{background:rgb(255 255 255/.08);border:0}
 .gside button[aria-current=true]{background:rgb(255 255 255/.14);box-shadow:inset 3px 0 0 var(--acc)}
-.gside button .id{color:light-dark(#b9bcc2,#55595f);font-variant-numeric:tabular-nums}
-.gside button .st{font-size:13px;color:light-dark(#b9bcc2,#55595f);white-space:nowrap}
+.gside button .id{color:#aeb8c4;font-variant-numeric:tabular-nums}
+.gside button .st{font-size:13px;color:#aeb8c4;white-space:nowrap}
 .gside button .st.ok{color:#5fd38d}
 .gmain{background:var(--pan);border-radius:12px;padding:clamp(18px,3vw,40px)}
 .gmain h2{font-size:clamp(28px,4vw,44px);line-height:1.08}
@@ -139,7 +139,7 @@ footer{font-size:14px;color:var(--mut)}
 .gh{font-size:22px;margin:26px 0 10px}
 .gcards{display:grid;gap:8px;margin:12px 0}
 .gcard{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;border:1px solid var(--ln);border-radius:10px;padding:14px 16px}
-.gcard .n{width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:13px}
+.gcard .n{width:26px;height:26px;border-radius:50%;background:var(--dk);color:var(--on);display:grid;place-items:center;font-size:13px}
 .gcard h4{margin:0 0 4px;font-size:17px}
 .gcard p{margin:0;color:var(--mut)}
 .gl li{margin-bottom:6px}
@@ -175,7 +175,7 @@ footer{font-size:14px;color:var(--mut)}
    <nav id="crumb"></nav>
   </div>
   <div id="scale" aria-label="Readiness by unit"></div>
-  <div class="hdrow sm mut"><span>Ready = share of each unit's questions you last answered correctly. Black line = CII pass mark; orange = your target.</span>
+  <div class="hdrow sm mut"><span>Ready = share of each unit's questions you last answered correctly. Plain line = CII pass mark; orange line = your target.</span>
    <label>Aim for <select id="tgt"><option value="0">the pass mark</option><option value="5">pass mark + 5%</option><option value="10">pass mark + 10%</option><option value="15">pass mark + 15%</option></select></label>
    <span id="sync">Progress is saving on this device…</span></div>
  </div>
@@ -474,7 +474,7 @@ function drawScale(){const el=document.getElementById("scale");
  el.innerHTML=U.filter(u=>u.qs.length).map(u=>{const v=unitStats(u.id).ready;return `<a class="r" href="#${u.id.toLowerCase()}"><b>${u.id}</b><span class="t"><i class="${v>=tg(u.id)?"hit":""}" style="width:${v}%"></i><u style="left:${u.pass}%" title="CII pass mark ${u.pass}%"></u>${tg(u.id)>u.pass?`<s style="left:${tg(u.id)}%" title="Your target ${tg(u.id)}%"></s>`:""}</span><span>${v}% <em>· pass ${u.pass}%</em></span></a>`}).join("");
  const t=document.getElementById("tgt");if(t)t.value=String(MG)}
 function crumb(){const c=document.getElementById("crumb");
- c.innerHTML=`<a href="#home" style="display:inline-grid;place-items:center;min-height:44px;padding:0 12px;border-radius:8px;${S.unit?"":"background:var(--ink);color:var(--bg);"}text-decoration:none">All units</a>`+U.map(u=>`<a href="#${u.id.toLowerCase()}" style="display:inline-grid;place-items:center;min-height:44px;padding:0 12px;border-radius:8px;text-decoration:none;font-weight:500;${S.unit===u.id?"background:var(--ink);color:var(--bg)":""}">${u.id}</a>`).join("")}
+ c.innerHTML=`<a href="#home" style="display:inline-grid;place-items:center;min-height:44px;padding:0 12px;border-radius:8px;${S.unit?"":"background:var(--dk);color:var(--on);"}text-decoration:none">All units</a>`+U.map(u=>`<a href="#${u.id.toLowerCase()}" style="display:inline-grid;place-items:center;min-height:44px;padding:0 12px;border-radius:8px;text-decoration:none;font-weight:500;${S.unit===u.id?"background:var(--dk);color:var(--on)":""}">${u.id}</a>`).join("")}
 
 /* ---------- views ---------- */
 function render(){crumb();drawScale();
@@ -490,9 +490,9 @@ function renderHome(){
   return `<div class="unit"><b class="code">${u.id}</b><div><div class="nm">${esc(u.name)}</div><div class="sm mut">${esc(u.fmt)}</div></div>
   <div class="st">${(()=>{const g=guideStats(u.id);return g.n?`<div class="sm mut">Study guide ${g.done}/${g.n} lessons</div>`:""})()}${r6?`<div class="sm">${done} of ${tot} case questions answered</div><div class="bar acc"><i style="width:${pct(done,tot)}%"></i></div>`:`<div class="sm">${s.ready}% ready · ${s.seen}/${s.total} seen${s.best>=0?` · best mock ${s.best}%`:""}</div><div class="bar acc"><i style="width:${s.ready}%"></i></div>`}</div>
   <div class="op"><button class="go" data-open="${u.id}">${r6?"Case studies":"Revise"}</button></div></div>`}).join("")}</div>${contPanel()}
- <div class="pan" style="margin-top:24px"><div class="sp"><div><h3>Study alongside R0-Free</h3><p class="mut sm" style="margin:0">A free, independent site with chapter notes, learn modules and over 3,000 explained questions for R01–R05 (2026/27). Not linked to this app or the CII.</p></div><a href="https://r0-free.com/" style="display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border-radius:8px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:500">Open r0-free.com</a></div></div>
+ <div class="pan" style="margin-top:24px"><div class="sp"><div><h3>Study alongside R0-Free</h3><p class="mut sm" style="margin:0">A free, independent site with chapter notes, learn modules and over 3,000 explained questions for R01–R05 (2026/27). Not linked to this app or the CII.</p></div><a href="https://r0-free.com/" style="display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border-radius:8px;background:var(--dk);color:var(--on);text-decoration:none;font-weight:500">Open r0-free.com</a></div></div>
  <div class="grid2" style="margin-top:24px">
-  <div class="pan"><h3>Weakest topics</h3>${weak.length?weak.slice(0,6).map(w=>`<div class="tb"><span><b>${w.u}</b> ${esc(w.t)}</span><span class="sm" style="text-align:right">${w.acc}%</span><div class="bar"><i style="width:${w.acc}%;background:${w.acc<tg(w.u)?"var(--acc)":"var(--ink)"}"></i></div></div>`).join("")+`<button style="margin-top:10px" data-weak="${weak[0].u}|${weak[0].i}">Practise ${esc(weak[0].u)}: ${esc(weak[0].t)}</button>`:`<p class="mut">Answer a few questions in any unit and the topics you find hardest will show here.</p>`}</div>
+  <div class="pan"><h3>Weakest topics</h3>${weak.length?weak.slice(0,6).map(w=>`<div class="tb"><span><b>${w.u}</b> ${esc(w.t)}</span><span class="sm" style="text-align:right">${w.acc}%</span><div class="bar"><i style="width:${w.acc}%;background:${w.acc<tg(w.u)?"var(--acc)":"var(--dk)"}"></i></div></div>`).join("")+`<button style="margin-top:10px" data-weak="${weak[0].u}|${weak[0].i}">Practise ${esc(weak[0].u)}: ${esc(weak[0].t)}</button>`:`<p class="mut">Answer a few questions in any unit and the topics you find hardest will show here.</p>`}</div>
   <div class="pan"><h3>Recent mock exams</h3>${mocks.length?mocks.map(m=>`<div class="tb"><span><b>${m.u}</b> ${esc(m.d)} · ${m.n} questions</span><span class="sm" style="text-align:right;font-weight:700;color:${pct(m.s,m.n)>=UM[m.u].pass?"var(--ok)":"var(--bad)"}">${pct(m.s,m.n)}%</span><div class="bar"><i style="width:${pct(m.s,m.n)}%"></i></div></div>`).join(""):`<p class="mut">No mocks yet. Open a unit and take a timed mock to see how you'd do on the day.</p>`}</div>
  </div>`;snap()}
 
@@ -576,7 +576,7 @@ function cardsView(u){const d=S.deck&&S.deck.u===u.id?S.deck:null;
  <div class="row" style="margin-top:12px;justify-content:center">${d.flip?`<button data-cardres="0">Not yet</button><button class="go" data-cardres="1">Got it</button>`:`<span class="mut sm">Recall the answer, then tap the card.</span>`}</div></div>`}
 function topicsView(u){return `<div class="grid2">${u.topics.map((t,i)=>{const s=topicStats(u.id,i);const cs=u.cards.filter(c=>c.t===i);
  return `<div class="pan"><div class="sp"><h3>${esc(t)}</h3><button data-practise="${i}">Practise</button></div>${i===0?`<p class="sm mut">Fuller chapter notes for ${u.id}: <a href="https://r0-free.com/">r0-free.com</a> (choose ${u.id} there).</p>`:""}
- <div class="tb"><span class="sm mut">${s.seen}/${s.cnt} questions seen</span><span class="sm" style="text-align:right">${s.n?s.acc+"%":"–"}</span><div class="bar"><i style="width:${s.acc}%;background:${s.n&&s.acc<tg(u.id)?"var(--acc)":"var(--ink)"}"></i></div></div>
+ <div class="tb"><span class="sm mut">${s.seen}/${s.cnt} questions seen</span><span class="sm" style="text-align:right">${s.n?s.acc+"%":"–"}</span><div class="bar"><i style="width:${s.acc}%;background:${s.n&&s.acc<tg(u.id)?"var(--acc)":"var(--dk)"}"></i></div></div>
  <ul class="facts">${cs.map(c=>`<li><b>${esc(c.f)}:</b> ${esc(c.b)}</li>`).join("")}</ul></div>`}).join("")}</div>`}
 function casesView(u){const sets=r6sets();const si=Math.min(S.r6||0,sets.length-1);const set=sets[si];
  const tm=S.r6t&&S.r6t.set===si?S.r6t:null;const marks=set.cases.reduce((a,c)=>a+c.q.reduce((b,q)=>b+(q.m|0),0),0);
@@ -635,7 +635,7 @@ function renderResult(){const z=S.quiz,u=UM[z.unit],p=pct(z.score,z.qs.length),m
  <p style="margin-top:8px">${z.score} of ${z.qs.length} correct${mock?` · ${fmtT(z.secs*1000)} used of ${fmtT(z.dur)}`:""}. ${p>=u.pass?`A pass at the ${u.pass}% standard pass mark${p>=tg(u.id)?`, and above your ${tg(u.id)}% target`:""}.`:`${Math.ceil(z.qs.length*u.pass/100)-z.score} more correct would reach the ${u.pass}% pass mark.`}</p>
  <div class="bar acc" style="height:14px;margin:14px 0"><i style="width:${p}%"></i><span style="position:absolute;left:${u.pass}%;top:-4px;bottom:-4px;width:3px;background:var(--ink)"></span></div>
  <div class="row"><button class="go" data-again="1">${z.mode==="paper"?"Retake this paper":"Try another"}</button><button data-back="1">Back to ${u.id}</button></div></div>
- <div class="pan"><h3>By topic</h3>${tp.map(x=>`<div class="tb"><span>${esc(x.t)}</span><span class="sm" style="text-align:right">${x.r}/${x.n}</span><div class="bar"><i style="width:${pct(x.r,x.n)}%;background:${pct(x.r,x.n)<tg(u.id)?"var(--acc)":"var(--ink)"}"></i></div></div>`).join("")}</div></div>
+ <div class="pan"><h3>By topic</h3>${tp.map(x=>`<div class="tb"><span>${esc(x.t)}</span><span class="sm" style="text-align:right">${x.r}/${x.n}</span><div class="bar"><i style="width:${pct(x.r,x.n)}%;background:${pct(x.r,x.n)<tg(u.id)?"var(--acc)":"var(--dk)"}"></i></div></div>`).join("")}</div></div>
  <div class="pan rev" style="margin-top:24px"><h3>Review your answers</h3>${z.qs.map((q,k)=>{const a=z.ans[k],ok=a===q.a;return `<details ${ok?"":"open"}><summary><span class="${ok?"okc":"badc"}">${ok?"Correct":a===undefined?"Not answered":"Wrong"}</span> · ${k+1}. ${esc(q.q)}</summary>
  <p style="margin-top:8px">${a!==undefined&&!ok?`Your answer: ${esc(q.o[a])}<br>`:""}<b>Answer: ${esc(q.o[q.a])}</b></p><p class="mut">${esc(q.e)}</p></details>`}).join("")}</div>`;
  snap()}
