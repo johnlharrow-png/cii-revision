@@ -540,6 +540,10 @@ const loName=(u,n)=>{const lo=LOS(u).find(x=>String(x.n)===String(n));return lo?
 const lessonTitle=(u,id)=>lessons(u).find(x=>x.id===id)?.title||"";
 const tagLabel=(u,x)=>x.lo?`LO${x.lo}${x.l?" · "+x.l+" "+lessonTitle(u,x.l):" · "+loName(u,x.lo)}`:(UM[u].topics[x.t]||"");
 function byLO(list){if(!S.lo)return list;return list.filter(x=>String(x.lo)===String(S.lo)&&(!S.les||x.l===S.les))}
+const fSel=u=>(S.flo||(S.flo={}))[u]||(S.flo[u]=[]);
+function fcCards(u,all){const sel=fSel(u);return sel.length?all.filter(c=>sel.includes(String(c.lo))):all}
+function fcChips(u,all){const los=LOS(u.id),sel=fSel(u.id);const cnt=n=>all.filter(x=>String(x.lo)===String(n)).length;
+ return `<p class="sm" style="margin:12px 0 0"><b>Choose areas:</b> <span class="mut">tap as many as you like and the cards are shuffled together.</span></p><div class="chips" style="margin:8px 0 12px"><button aria-pressed="${!sel.length}" data-flo="">All learning outcomes</button>${los.map(lo=>`<button aria-pressed="${sel.includes(String(lo.n))}" data-flo="${esc(lo.n)}" title="${esc(lo.title)}">${sel.includes(String(lo.n))?"✓ ":""}LO${esc(lo.n)} · ${esc(lo.title.length>44?lo.title.slice(0,42)+"…":lo.title)} <span class="mut">(${cnt(lo.n)})</span></button>`).join("")}</div>`}
 function loChips(u,list,weak){const los=LOS(u.id);if(!los.length)return topicChips(u);const cnt=n=>list.filter(x=>String(x.lo)===String(n)).length;
  const sel=S.lo?los.find(x=>String(x.n)===String(S.lo)):null;
  return `<div class="chips" style="margin:10px 0 12px"><button aria-pressed="${!S.lo}" data-lo="">All learning outcomes</button>${weak?`<button aria-pressed="${S.lo==="w"}" data-lo="w">Weak and unseen</button>`:""}${los.map(lo=>`<button aria-pressed="${String(S.lo)===String(lo.n)}" data-lo="${esc(lo.n)}" title="${esc(lo.title)}">LO${esc(lo.n)} · ${esc(lo.title.length>44?lo.title.slice(0,42)+"…":lo.title)} <span class="mut">(${cnt(lo.n)})</span></button>`).join("")}</div>
@@ -658,7 +662,7 @@ function mockSetup(u){const n=allQs(u.id).length,quick=Math.min(25,n),qm=Math.ro
  <h3 style="margin-top:24px">${pp.length?"Random full-length mock":"Full-length mock"}</h3><p class="mut sm">${u.n} questions in ${u.mins} minutes, like the real ${u.id}. Your bank has ${n} questions${n<u.n?(sample?`, so Claude will write the other ${u.n-n} first (this takes a few minutes).`:`, so the mock will use all ${n}.`):"."}</p><button class="hot" data-start="full">Start full mock</button><p class="sm" id="genmsg">${esc(S.genMsg)}</p></div>
  <div class="pan"><h3>Your mock history</h3>${hist.length?hist.map(m=>`<div class="tb"><span>${esc(m.d)} · ${/^p\d+$/.test(m.k||"")?"Paper "+m.k.slice(1):m.n+" questions"} · ${fmtT(m.secs*1000)} used</span><span style="text-align:right;font-weight:700;color:${pct(m.s,m.n)>=u.pass?"var(--ok)":"var(--bad)"}">${pct(m.s,m.n)}%</span><div class="bar"><i style="width:${pct(m.s,m.n)}%"></i></div></div>`).join(""):`<p class="mut">Your scores will appear here. The CII standard pass mark for ${u.id} is ${u.pass}%; your target is ${tg(u.id)}%.</p>`}</div></div>`}
 function cardsView(u){const d=S.deck&&S.deck.u===u.id?S.deck:null;
- if(!d){const all=allCards(u.id),cs=byLO(all),known=cs.filter(c=>P[u.id].c[c.id]).length;return `<div class="pan" style="max-width:860px"><h3>Flashcards</h3><p class="mut sm">${cs.length} cards${S.lo?" in this selection":""} · ${known} marked as known. Includes a card for every key figure in the study guide. Tap a card to flip it.</p>${loChips(u,all,false)}<div class="row"><button class="go" data-deck="all">Study ${S.lo?"these cards":"all cards"}</button><button data-deck="due">Only cards I'm unsure of</button></div></div>`}
+ if(!d){const all=allCards(u.id),cs=fcCards(u.id,all),sel=fSel(u.id),known=cs.filter(c=>P[u.id].c[c.id]).length;const what=!sel.length?"all cards":sel.length===1?"LO"+esc(sel[0]):"LO"+sel.map(esc).join(", LO").replace(/, LO([^,]*)$/," and LO$1");return `<div class="pan" style="max-width:860px"><h3>Flashcards</h3><p class="mut sm">${cs.length} cards${sel.length?" in "+what:""} · ${known} marked as known. Includes a card for every key figure in the study guide. Tap a card to flip it.</p>${fcChips(u,all)}<div class="row"><button class="go" data-deck="all" ${cs.length?"":"disabled"}>Study ${sel.length?what:"all cards"}${sel.length>1?" mixed":""}</button><button data-deck="due" ${cs.length?"":"disabled"}>Only cards I'm unsure of</button></div></div>`}
  const c=allCards(u.id).find(x=>x.id===d.ids[d.i]);
  if(!c)return `<div class="pan" style="max-width:760px"><h3>Deck finished</h3><p>${d.got} of ${d.ids.length} marked as known.</p><div class="row"><button class="go" data-deck="again">Study again</button><button data-deck="close">Back</button></div></div>`;
  return `<div style="max-width:760px"><div class="sp" style="margin-bottom:10px"><span class="mut sm">Card ${d.i+1} of ${d.ids.length} · ${esc(tagLabel(u.id,c))}</span><button data-deck="close">End</button></div>
@@ -773,6 +777,7 @@ app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return
   stream("g"+u+l.id,`You are a tutor for the UK CII Diploma in Regulated Financial Planning, unit ${u}. The student is studying the lesson "${l.title}". Lesson notes:\n${txt}\n\nStudent's question: ${q}\n\nAnswer in under 200 words of plain text (no markdown), for 2026/27 rules, accurate to the CII exam. If the notes look wrong, say so.`);return}
  if(d.topic!==undefined){S.topic=+d.topic;render();return}
  if(d.lo!==undefined){S.lo=d.lo;S.les="";render();return}
+ if(d.flo!==undefined){const sel=fSel(S.unit);if(d.flo==="")sel.length=0;else{const j=sel.indexOf(d.flo);if(j<0)sel.push(d.flo);else sel.splice(j,1);sel.sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}))}render();return}
  if(d.plo){const[lo,les]=d.plo.split("|");S.tab="practice";S.lo=lo;S.les=les||"";S.quiz=null;render();scrollTo(0,0);return}
  if(d.practise!==undefined){S.topic=+d.practise;S.tab="practice";render();return}
  if(d.start==="practice"||d.start==="quick")return startQuiz(d.start);
@@ -806,7 +811,7 @@ app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return
  if(d.r6timer){S.r6t=S.r6t?null:{set:S.r6||0,start:Date.now()};render();return}
  if(d.back){S.quiz=null;S.ai={};render();return}
  if(d.deck){const u=UM[S.unit];if(d.deck==="close"){S.deck=null;render();return}
-  let cs=byLO(allCards(u.id));if(d.deck==="due"){const due=cs.filter(c=>!P[u.id].c[c.id]);cs=due.length?due:cs}
+  let cs=fcCards(u.id,allCards(u.id));if(d.deck==="due"){const due=cs.filter(c=>!P[u.id].c[c.id]);cs=due.length?due:cs}
   if(d.deck==="again"&&S.deck){const ac=allCards(u.id);cs=S.deck.ids.map(id=>ac.find(c=>c.id===id)).filter(Boolean)}
   S.deck={u:u.id,ids:shuffle(cs).map(c=>c.id),i:0,flip:false,got:0};render();return}
  if(b.id==="flip"){S.deck.flip=!S.deck.flip;render();return}
