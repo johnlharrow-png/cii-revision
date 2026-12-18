@@ -2,6 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
+<script>try{var _p=localStorage.getItem("cii-pal"),_m=localStorage.getItem("cii-mode");if(_p&&_p!=="warm")document.documentElement.dataset.pal=_p;if(_m==="light"||_m==="dark")document.documentElement.dataset.theme=_m}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CII Diploma revision</title>
 <meta name="description" content="A study guide and revision app for the CII Diploma in Regulated Financial Planning, units R01 to R06. You work through lessons by learning outcome with worked examples and checks, practise multiple-choice questions by topic, sit timed mock papers, flip flashcards and answer R06 case studies, with progress tracked against each unit's pass mark. It looks like a precision instrument: aluminium grey, black type, a dark lesson sidebar and orange markers. Also called a course, exam trainer or study tracker.">
@@ -17,7 +18,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f5f0e6,#1c1a17);--pan:light-dark(#fffdf8,#26231f);--ink:light-dark(#2e2a25,#ece6dc);--mut:light-dark(#6b6358,#aaa194);--ln:light-dark(#ddd3c2,#3b362f);--acc:light-dark(#b8571f,#e8894f);--ok:light-dark(#2f7a46,#6cc48a);--bad:light-dark(#b3261e,#ff7b72);--soft:light-dark(#efe8db,#2e2a25);--dk:light-dark(#3e4c5e,#33404f);--on:#f2ede4}
+:root{color-scheme:light dark;--bg:light-dark(#f5f0e6,#1c1a17);--pan:light-dark(#fffdf8,#26231f);--ink:light-dark(#2e2a25,#ece6dc);--mut:light-dark(#6b6358,#aaa194);--ln:light-dark(#ddd3c2,#3b362f);--acc:light-dark(#b8571f,#e8894f);--ok:light-dark(#2f7a46,#6cc48a);--bad:light-dark(#b3261e,#ff7b72);--soft:light-dark(#efe8db,#2e2a25);--dk:light-dark(#3e4c5e,#33404f);--on:#f2ede4;--pass:light-dark(#3e5878,#8fb0d8)}
+:root[data-pal=ocean]{--bg:light-dark(#eef2f7,#0f1620);--pan:light-dark(#ffffff,#17212c);--ink:light-dark(#1b2533,#e6edf5);--mut:light-dark(#566375,#a3b3c5);--ln:light-dark(#d3dbe6,#2b3847);--acc:light-dark(#1f5fbf,#6aa5ff);--ok:light-dark(#1d7a48,#5fcf8f);--bad:light-dark(#b3261e,#ff7b72);--soft:light-dark(#e2e9f2,#1f2b39);--dk:light-dark(#18365a,#2c4a70);--on:#f3f6fa;--pass:light-dark(#1f5fbf,#6aa5ff)}
+:root[data-pal=forest]{--bg:light-dark(#eef3ef,#111915);--pan:light-dark(#fbfdfb,#18221c);--ink:light-dark(#1d2a22,#e2ece5);--mut:light-dark(#566a5c,#9fb3a5);--ln:light-dark(#d2ded5,#2a3a2f);--acc:light-dark(#0f6e66,#4fc6bb);--ok:light-dark(#3a7d2a,#8fd17a);--bad:light-dark(#b3261e,#ff7b72);--soft:light-dark(#e1eae3,#213027);--dk:light-dark(#24402f,#30503c);--on:#eef4ef;--pass:light-dark(#0f6e66,#4fc6bb)}
+:root[data-pal=plum]{--bg:light-dark(#f6f2f7,#19151e);--pan:light-dark(#fffcff,#221d29);--ink:light-dark(#2a2230,#ece4f1);--mut:light-dark(#665b70,#ad9fb8);--ln:light-dark(#e0d6e6,#3a3143);--acc:light-dark(#8a3f9e,#cf9cf0);--ok:light-dark(#2f7a46,#6cc48a);--bad:light-dark(#b3261e,#ff7b72);--soft:light-dark(#ede5f1,#2c2534);--dk:light-dark(#3f3052,#4a3c60);--on:#f5f0f8;--pass:light-dark(#5b3f8a,#b99cf0)}
+:root[data-pal=contrast]{--bg:light-dark(#ffffff,#000000);--pan:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#000000,#ffffff);--mut:light-dark(#2b2b2b,#dcdcdc);--ln:light-dark(#000000,#ffffff);--acc:light-dark(#0040a8,#ffd400);--ok:light-dark(#00672c,#4ade80);--bad:light-dark(#a8001c,#ff6b6b);--soft:light-dark(#efefef,#1c1c1c);--dk:light-dark(#000000,#262626);--on:#ffffff;--pass:light-dark(#0040a8,#7aa7ff)}
+#side .pals{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:2px 4px}
+#side .pals button{min-height:40px;padding:6px 8px;font-size:13px;display:flex;align-items:center;gap:6px;text-align:left;line-height:1.15}
+#side .pals button i{flex:none;width:18px;height:18px;border-radius:50%;border:1px solid var(--ln);background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%)}
+#side .pals button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc);font-weight:600}
+#side .modes{display:flex;gap:4px;padding:8px 4px 0}
+#side .modes button{flex:1;min-height:36px;padding:4px 6px;font-size:13px}
+#side .modes button[aria-pressed=true]{background:var(--dk);color:var(--on);border-color:var(--dk)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -42,17 +54,26 @@ button[disabled]{opacity:.45;cursor:default}
 header .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:end}
 #crumb{display:flex;gap:8px;flex-wrap:wrap}
 /* readiness rows */
-#scale{display:grid;gap:6px;margin-top:8px;max-width:900px}
-#rdy #hdr{padding:0}
-#scale .r{display:grid;grid-template-columns:44px minmax(0,1fr) 120px;gap:12px;align-items:center;text-decoration:none;font-size:15px}
+#scale{display:grid;gap:10px;margin-top:8px;max-width:980px}
+#scale .r{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(150px,auto);gap:14px;align-items:center;text-decoration:none;font-size:15px;padding:2px 0}
 #scale .r b{font-weight:700}
-#scale .t{height:12px;background:var(--pan);border-radius:6px;position:relative;overflow:visible}
-#scale .t i{display:block;height:100%;border-radius:6px;background:var(--dk)}
-#scale .t i.hit{background:var(--ok)}
-#scale .t s{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--acc);text-decoration:none}
-#scale .t u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);text-decoration:none}
-#scale .r em{font-style:normal;color:var(--mut);font-size:13px}
-#scale .r span{text-align:right;font-variant-numeric:tabular-nums}
+#scale .t{height:16px;background:var(--soft);border:1px solid var(--ln);border-radius:8px;position:relative;overflow:visible}
+#scale .t i{display:block;height:100%;border-radius:7px;background:var(--bad);min-width:0}
+#scale .t.pass i{background:var(--pass)}
+#scale .t.ontg i{background:var(--ok)}
+#scale .t u{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1px;background:var(--ink);text-decoration:none;border-radius:2px}
+#scale .t s{position:absolute;top:-5px;bottom:-5px;width:0;margin-left:-1px;border-left:3px dotted var(--ok);text-decoration:none}
+#scale .r .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#scale .r .v strong{font-size:16px}
+#scale .r em{font-style:normal;font-size:13px;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--mut)}
+#scale .t.low+.v em{color:var(--bad)}
+#scale .t.ontg+.v em{color:var(--ok)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .sw{width:22px;height:10px;border-radius:5px;display:inline-block}
+.legend .mk{width:3px;height:16px;display:inline-block;background:var(--ink);border-radius:2px}
+.legend .mk.tg{background:none;border-left:3px dotted var(--ok);width:0}
+@media(max-width:600px){#scale .r{grid-template-columns:40px minmax(0,1fr);gap:4px 10px}#scale .r .v{grid-column:2;text-align:left}}
 .hdrow{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-top:10px}
 .hdrow select{min-height:36px;padding:0 8px;border-radius:8px;border:1px solid var(--ln);background:var(--pan);font-size:16px}
 /* home list */
@@ -218,7 +239,7 @@ ol.items{margin:4px 0 14px;padding-left:34px}ol.items li{margin:4px 0;padding-le
 <header class="band" id="hdr">
  <div class="wrap">
   <div id="scale" aria-label="Readiness by unit"></div>
-  <div class="hdrow sm mut"><span>Ready = share of each unit's questions you last answered correctly. Plain line = CII pass mark; orange line = your target.</span>
+  <div class="hdrow sm mut"><span class="legend"><span><i class="sw" style="background:var(--bad)"></i>Below pass</span><span><i class="sw" style="background:var(--pass)"></i>Passing</span><span><i class="sw" style="background:var(--ok)"></i>On target</span><span><i class="mk"></i>CII pass mark</span><span><i class="mk tg"></i>Your target</span><span>Ready = share of each unit's questions you last answered correctly.</span></span>
    <label>Aim for <select id="tgt"><option value="0">the pass mark</option><option value="5">pass mark + 5%</option><option value="10">pass mark + 10%</option><option value="15">pass mark + 15%</option></select></label></div>
  </div>
 </header>
@@ -617,7 +638,7 @@ function snap(){hot?.snapshot?.(()=>({S:{...S,ai:{}}}))}
 
 /* ---------- header ---------- */
 function drawScale(){const el=document.getElementById("scale");
- el.innerHTML=U.filter(u=>u.qs.length).map(u=>{const v=unitStats(u.id).ready;return `<a class="r" href="#${u.id.toLowerCase()}"><b>${u.id}</b><span class="t"><i class="${v>=tg(u.id)?"hit":""}" style="width:${v}%"></i><u style="left:${u.pass}%" title="CII pass mark ${u.pass}%"></u>${tg(u.id)>u.pass?`<s style="left:${tg(u.id)}%" title="Your target ${tg(u.id)}%"></s>`:""}</span><span>${v}% <em>· pass ${u.pass}%</em></span></a>`}).join("");
+ el.innerHTML=U.filter(u=>u.qs.length).map(u=>{const v=unitStats(u.id).ready,t=tg(u.id),st=v>=t?"ontg":v>=u.pass?"pass":"low",msg=st==="ontg"?"on target":st==="pass"?`passing · target ${t}%`:`needs ${u.pass}% to pass`;return `<a class="r" href="#${u.id.toLowerCase()}" aria-label="${u.id}: ${v}% ready, ${msg}"><b>${u.id}</b><span class="t ${st}"><i style="width:${Math.max(0,Math.min(100,v))}%"></i><u style="left:${u.pass}%" title="CII pass mark ${u.pass}%"></u>${t>u.pass?`<s style="left:${t}%" title="Your target ${t}%"></s>`:""}</span><span class="v"><strong>${v}%</strong><em>${msg}</em></span></a>`}).join("");
  const t=document.getElementById("tgt");if(t)t.value=String(MG)}
 const TABS=u=>u==="R06"?[["guide","Study guide"],["cases","Case studies"],["cards","Technique cards"],["glossary","Glossary"],["tax","Tax tables"]]:[["guide","Study guide"],["practice","Practice"],["mock","Mock exams"],["cards","Flashcards"],["glossary","Glossary"],["topics","Key facts"],...(u!=="R01"?[["tax","Tax tables"]]:[])];
 function side(){const el=document.getElementById("side");if(!el)return;const home=!S.unit&&!S.page;
@@ -629,7 +650,13 @@ function side(){const el=document.getElementById("side");if(!el)return;const hom
  <div class="lbl">Reference</div>
  <a href="#glossary" ${S.page==="GLOSSARY"?'aria-current="page"':""}>Glossary and acronyms</a>
  <a href="#tax" ${S.page==="TAX"?'aria-current="page"':""}>Tax tables 2026/27</a>
- <a href="#foot" data-foot="1">Backup, sync and Claude</a>`}
+ <a href="#foot" data-foot="1">Backup, sync and Claude</a>
+ <div class="lbl">Colours</div><div class="pals" role="group" aria-label="Colour theme">${PALS.map(p=>`<button type="button" data-pal="${p[0]}" aria-pressed="${curPal()===p[0]}" style="--a:${p[2]};--b:${p[3]}"><i></i>${p[1]}</button>`).join("")}</div>
+ <div class="modes" role="group" aria-label="Light or dark">${[["auto","Auto"],["light","Light"],["dark","Dark"]].map(m=>`<button type="button" data-mode="${m[0]}" aria-pressed="${curMode()===m[0]}">${m[1]}</button>`).join("")}</div>`}
+const PALS=[["warm","Warm paper","#f5f0e6","#b8571f"],["ocean","Ocean","#eef2f7","#1f5fbf"],["forest","Forest","#eef3ef","#0f6e66"],["plum","Plum","#f6f2f7","#8a3f9e"],["contrast","High contrast","#ffffff","#000000"]];
+const curPal=()=>{try{return localStorage.getItem("cii-pal")||"warm"}catch(e){return "warm"}};
+const curMode=()=>{try{return localStorage.getItem("cii-mode")||"auto"}catch(e){return "auto"}};
+function setLook(k,v){try{localStorage.setItem(k,v)}catch(e){}const r=document.documentElement;if(k==="cii-pal"){if(v==="warm")delete r.dataset.pal;else r.dataset.pal=v}else{if(v==="auto")delete r.dataset.theme;else r.dataset.theme=v}const sd=document.getElementById("side"),y=sd?sd.scrollTop:0;side();if(sd)sd.scrollTop=y}
 function crumb(){}
 let SIDX=null,SSIG="";
 function txtOf(x){if(typeof x==="string")return x;if(Array.isArray(x))return x.map(txtOf).join(" ");if(x&&typeof x==="object")return Object.entries(x).filter(([k])=>k!=="type"&&k!=="id").map(([,v])=>txtOf(v)).join(" ");return ""}
@@ -1026,7 +1053,7 @@ addEventListener("hashchange",route);
 {const sh=document.getElementById("shell"),sc=document.getElementById("scrim"),mb=document.getElementById("menu-btn");
  const tog=o=>{sh.classList.toggle("open",o);sc.hidden=!o;mb.setAttribute("aria-expanded",String(o))};
  mb.addEventListener("click",()=>tog(!sh.classList.contains("open")));sc.addEventListener("click",()=>tog(false));
- document.getElementById("side").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;tog(false);if(a.dataset.foot){e.preventDefault();document.getElementById("foot").scrollIntoView({behavior:"smooth"});return}if(a.getAttribute("href")===location.hash){e.preventDefault();route()}});
+ document.getElementById("side").addEventListener("click",e=>{const lb=e.target.closest("button[data-pal],button[data-mode]");if(lb){if(lb.dataset.pal)setLook("cii-pal",lb.dataset.pal);else setLook("cii-mode",lb.dataset.mode);return}const a=e.target.closest("a");if(!a)return;tog(false);if(a.dataset.foot){e.preventDefault();document.getElementById("foot").scrollIntoView({behavior:"smooth"});return}if(a.getAttribute("href")===location.hash){e.preventDefault();route()}});
  const sq=document.getElementById("sq");let st;
  const go=()=>{S.q=sq.value;S.sall={};if(location.hash!=="#search")location.hash="search";else{S.page="SEARCH";render()}};
  sq.addEventListener("input",()=>{clearTimeout(st);st=setTimeout(go,250)});
