@@ -206,6 +206,15 @@ footer{font-size:14px;color:var(--mut)}
 .mob{display:none}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:30}
 @media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}#side{position:fixed;left:0;top:0;bottom:0;height:auto;width:min(300px,86vw);z-index:40;transform:translateX(-105%);transition:transform .2s}.shell.open #side{transform:none}.mob{display:inline-grid;place-items:center;padding:0 12px;font-size:20px}.syncst{display:none}}
+.tchart{display:grid;grid-template-columns:repeat(14,1fr);gap:6px;align-items:end;height:150px}
+.tbar{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}.tbar span{font-size:12px;opacity:.7}
+.tcol{flex:1;width:100%;max-width:34px;display:flex;flex-direction:column-reverse;background:var(--soft);border-radius:6px;overflow:hidden}
+.tcol i,.tkey{display:block;background:var(--acc)}.tcol i.tm,.tkey.tm{background:var(--dk);opacity:.55}
+.tkey{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin:0 3px 0 10px}.tkey:first-child{margin-left:0}
+.tform{display:grid;grid-template-columns:110px 120px 170px 1fr;gap:10px}@media(max-width:700px){.tform{grid-template-columns:1fr 1fr}.tform .tnote{grid-column:1/-1}}
+.tform label{display:flex;flex-direction:column;gap:4px;font-size:13px}.tform input{min-height:36px;padding:0 8px;border-radius:8px;border:1px solid var(--ln);background:var(--pan);color:inherit;font-size:16px;width:100%;box-sizing:border-box}
+.ttab{width:100%;border-collapse:collapse}.ttab td,.ttab th{padding:7px 6px;border-bottom:1px solid var(--ln);text-align:left}.ttab .v{text-align:right}
+#stm[data-on="1"]::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#2e9b57;margin-right:6px;vertical-align:1px}
 .dash{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 22px}
 @media(max-width:760px){.dash{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .dash .pan{padding:16px 18px}.dash .v{font-size:30px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -470,7 +479,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth
 const fmtT=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 
 /* ---------- progress store ---------- */
-const blank=()=>({q:{},m:[],c:{},g:[],w:{},s:{}});
+const blank=()=>({q:{},m:[],c:{},g:[],w:{},s:{},tm:{},ml:[]});
 let P={};U.forEach(u=>P[u.id]=blank());
 const LK="cii-rev-v1";
 let MG=5;try{const v=localStorage.getItem("cii-margin");if(v!==null&&v!=="")MG=+v||0}catch(e){}
@@ -482,7 +491,9 @@ async function flush(){if(!db||!dbReady)return;for(const u of [...dirty]){dirty.
 function setSync(t){document.getElementById("sync").textContent=t}
 function merge(a,b){const r=blank();Object.assign(r.q,a.q,b.q);for(const k in a.q)if(b.q[k]&&a.q[k][1]>b.q[k][1])r.q[k]=a.q[k];
  const seen=new Set();r.m=[...a.m,...b.m].filter(x=>{const k=x.d+x.s+x.n+x.at;if(seen.has(k))return false;seen.add(k);return true}).slice(-30);
- Object.assign(r.c,a.c,b.c);for(const k of new Set([...Object.keys(a.s||{}),...Object.keys(b.s||{})])){const x=(a.s||{})[k]||{},y=(b.s||{})[k]||{};r.s[k]={r:x.r||y.r?1:0,b:Math.max(x.b||0,y.b||0),n:x.n||y.n||0}}Object.assign(r.w,a.w,b.w);const gs=new Set();r.g=[...a.g,...b.g].filter(x=>!gs.has(x.id)&&gs.add(x.id)).slice(-400);return r}
+ Object.assign(r.c,a.c,b.c);for(const k of new Set([...Object.keys(a.s||{}),...Object.keys(b.s||{})])){const x=(a.s||{})[k]||{},y=(b.s||{})[k]||{};r.s[k]={r:x.r||y.r?1:0,b:Math.max(x.b||0,y.b||0),n:x.n||y.n||0}}Object.assign(r.w,a.w,b.w);const gs=new Set();r.g=[...a.g,...b.g].filter(x=>!gs.has(x.id)&&gs.add(x.id)).slice(-400);
+ for(const src of [a.tm||{},b.tm||{}])for(const[dv,days]of Object.entries(src)){const o=r.tm[dv]||(r.tm[dv]={});for(const[k,v]of Object.entries(days||{}))o[k]=Math.max(o[k]||0,+v||0)}
+ const mi={};for(const e of [...(a.ml||[]),...(b.ml||[])]){if(!e||!e.id)continue;const x=mi[e.id];mi[e.id]=x?{...x,...e,del:x.del||e.del?1:0}:{...e}}r.ml=Object.values(mi);return r}
 async function connect(){
  if(!window.claude?.use){setSync("Progress is saved in this browser. Download a backup now and then to keep it safe.");return}
  try{
@@ -654,6 +665,7 @@ function side(){const el=document.getElementById("side");if(!el)return;const hom
  <div class="lbl">Reference</div>
  <a href="#glossary" ${S.page==="GLOSSARY"?'aria-current="page"':""}>Glossary and acronyms</a>
  <a href="#tax" ${S.page==="TAX"?'aria-current="page"':""}>Tax tables 2026/27</a>
+ <a href="#time" ${S.page==="TIME"?'aria-current="page"':""}><span class="nm">Study time</span><span class="pc" id="stm"></span></a>
  <a href="#foot" data-foot="1">Backup, sync and Claude</a>
  <div class="lbl">Colours</div><div class="pals" role="group" aria-label="Colour theme">${PALS.map(p=>`<button type="button" data-pal="${p[0]}" aria-pressed="${curPal()===p[0]}" style="--a:${p[2]};--b:${p[3]}"><i></i>${p[1]}</button>`).join("")}</div>
  <div class="modes" role="group" aria-label="Light or dark">${[["auto","Auto"],["light","Light"],["dark","Dark"]].map(m=>`<button type="button" data-mode="${m[0]}" aria-pressed="${curMode()===m[0]}">${m[1]}</button>`).join("")}</div>`}
@@ -694,10 +706,11 @@ function searchView(){const q=(S.q||"").trim();const ws=q.toLowerCase().split(/\
 
 
 /* ---------- views ---------- */
-function render(){GSEEN=new Set();const hd=document.getElementById("hdr");if(hd&&app.contains(hd))app.parentNode.parentNode.insertBefore(hd,app.parentNode);side();drawScale();if(hd)hd.hidden=!!(S.unit||S.page||S.quiz);
+function render(){GSEEN=new Set();const hd=document.getElementById("hdr");if(hd&&app.contains(hd))app.parentNode.parentNode.insertBefore(hd,app.parentNode);side();tShow();drawScale();if(hd)hd.hidden=!!(S.unit||S.page||S.quiz);
  if(S.page==="SEARCH"&&!(S.quiz&&!S.quiz.done&&S.quiz.mode!=="practice"))return searchView();
  if(S.page==="TAX"){app.innerHTML=taxView(null);snap();return}
  if(S.page==="GLOSSARY"){app.innerHTML=glossaryPage();snap();return}
+ if(S.page==="TIME"){app.innerHTML=timePage();snap();return}
  if(S.quiz&&!S.quiz.done)return renderQuiz();
  if(S.quiz&&S.quiz.done)return renderResult();
  if(!S.unit)return renderHome();
@@ -711,7 +724,7 @@ function renderHome(){
  const gs=U.map(u=>guideStats(u.id)),gd=gs.reduce((a,g)=>a+g.done,0),gn=gs.reduce((a,g)=>a+g.n,0);const nm=U.reduce((a,u)=>a+P[u.id].m.length,0);
  app.innerHTML=`<h2 style="margin-top:8px">${gr}</h2><p class="mut">Pick up where you left off, or search anything with the bar above (press / to jump to it).</p>
  <div class="dash"><div class="pan"><div class="sm mut">Lessons done</div><div class="v">${gd}<span class="sm mut"> / ${gn}</span></div></div><div class="pan"><div class="sm mut">Questions answered</div><div class="v">${ans}</div></div><div class="pan"><div class="sm mut">Practice accuracy</div><div class="v">${tries?accA+"%":"–"}</div></div><div class="pan"><div class="sm mut">Mock exams taken</div><div class="v">${nm}</div></div></div>
- <div class="pan" id="rdy" style="margin-bottom:22px"><h3>Exam readiness</h3></div>${contPanel()}<h3 style="margin:26px 0 10px">Your units</h3><div class="ucards">${U.map(u=>{const s=unitStats(u.id);const r6=u.id==="R06";const done=r6?Object.values(P.R06.w).filter(x=>x&&x.trim().length>40).length:0;const tot=r6?r6sets().reduce((a,s)=>a+s.cases.reduce((b,c)=>b+c.q.length,0),0):0;
+ ${timeLine()}<div class="pan" id="rdy" style="margin-bottom:22px"><h3>Exam readiness</h3></div>${contPanel()}<h3 style="margin:26px 0 10px">Your units</h3><div class="ucards">${U.map(u=>{const s=unitStats(u.id);const r6=u.id==="R06";const done=r6?Object.values(P.R06.w).filter(x=>x&&x.trim().length>40).length:0;const tot=r6?r6sets().reduce((a,s)=>a+s.cases.reduce((b,c)=>b+c.q.length,0),0):0;
   return `<a class="ucard" href="#${u.id.toLowerCase()}"><div class="sp" style="align-items:flex-start"><b class="code">${u.id}</b><span class="sm mut">${r6?"Case studies":(s.best>=0?"Best mock "+s.best+"%":"")}</span></div><div><div class="nm" style="font-weight:600">${esc(u.name)}</div><div class="sm mut">${esc(u.fmt)}</div></div>
   <div>${(()=>{const g=guideStats(u.id);return g.n?`<div class="sm mut">Study guide ${g.done}/${g.n} lessons</div>`:""})()}${r6?`<div class="sm">${done} of ${tot} case questions answered</div><div class="bar acc"><i style="width:${pct(done,tot)}%"></i></div>`:`<div class="sm">${s.ready}% ready · ${s.seen}/${s.total} seen${s.best>=0?` · best mock ${s.best}%`:""}</div><div class="bar acc"><i style="width:${s.ready}%"></i></div>`}</div>
 </a>`}).join("")}</div>
@@ -928,6 +941,59 @@ async function genClick(n,then){if(busy||!sample)return;busy=true;const u=UM[S.u
 /* ---------- events ---------- */
 app.addEventListener("change",e=>{if(e.target.id==="lesson-f"){S.les=e.target.value;render()}});
 app.addEventListener("input",e=>{if(e.target.id!=="gq")return;const v=e.target.value.trim().toLowerCase();let n=0;document.querySelectorAll("#glist>div").forEach(x=>{const on=!v||x.dataset.k.includes(v);x.hidden=!on;if(on)n++});const c=document.getElementById("gcount");if(c)c.textContent=n+(S.page==="GLOSSARY"&&S.gmode==="acr"?" acronyms":" terms")});
+/* ---- study time: counts only while you're using the app ---- */
+const DEV=(()=>{try{let d=localStorage.getItem("cii-dev");if(!d){d=Math.random().toString(36).slice(2,10);localStorage.setItem("cii-dev",d)}return d}catch(e){return "dev"}})();
+const T_IDLE=180e3,T_GRACE=30e3;let tLast=0,tSaved=Date.now(),TU=null;
+const stDay=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const stFmt=sec=>{if(sec>0&&sec<30)return "<1m";const m=Math.round((sec||0)/60);if(m<60)return m+"m";return Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"m"};
+function tUnit(){if(typeof S!=="undefined"&&S.unit&&P[S.unit])TU=S.unit;if(!TU)TU=U.map(u=>u.id).sort((a,b)=>(P[b].t||0)-(P[a].t||0))[0];return TU}
+function tCredit(ms){if(ms<=0)return;const u=tUnit(),tm=P[u].tm||(P[u].tm={}),dv=tm[DEV]||(tm[DEV]={}),k=stDay(Date.now());dv[k]=Math.round((dv[k]||0)+ms/1000);
+ try{localStorage.setItem(LK,JSON.stringify(P))}catch(e){}if(Date.now()-tSaved>120e3){tSaved=Date.now();save(u)}tShow()}
+function tAct(){if(document.visibilityState!=="visible")return;const n=Date.now(),gap=n-tLast;if(tLast&&gap<2000)return;
+ if(tLast)tCredit(gap<=T_IDLE?gap:T_GRACE);tLast=n}
+function tStop(){if(tLast){const gap=Date.now()-tLast;tCredit(gap<=T_IDLE?gap:T_GRACE)}tLast=0;if(TU){tSaved=Date.now();save(TU)}}
+["pointermove","pointerdown","keydown","wheel","touchstart"].forEach(ev=>addEventListener(ev,tAct,{passive:true,capture:true}));
+addEventListener("scroll",tAct,{passive:true,capture:true});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")tStop()});
+addEventListener("pagehide",tStop);
+setInterval(()=>{if(tLast&&Date.now()-tLast>T_IDLE){tCredit(T_GRACE);tLast=0}tShow()},15e3);
+function tDays(u){const o={},p=P[u];for(const dv of Object.values(p.tm||{}))for(const[k,v]of Object.entries(dv||{}))(o[k]||(o[k]={a:0,m:0})).a+=v;
+ for(const e of p.ml||[])if(!e.del)(o[e.d]||(o[e.d]={a:0,m:0})).m+=(+e.m||0)*60;return o}
+function tAll(){const per={};const all={};U.forEach(u=>{const d=tDays(u.id);per[u.id]=d;for(const[k,v]of Object.entries(d)){const x=all[k]||(all[k]={a:0,m:0});x.a+=v.a;x.m+=v.m}});return{per,all}}
+function tSince(days,k0){let a=0,m=0;for(const[k,v]of Object.entries(days))if(!k0||k>=k0){a+=v.a;m+=v.m}return{a,m,t:a+m}}
+function stWeek(){const d=new Date();d.setHours(12);d.setDate(d.getDate()-((d.getDay()+6)%7));return stDay(d)}
+function tShow(){const el=document.getElementById("stm");if(!el)return;const x=tAll().all[stDay(Date.now())];el.textContent=stFmt(x?x.a+x.m:0);
+ const on=tLast&&Date.now()-tLast<=T_IDLE&&document.visibilityState==="visible";el.parentNode.title=on?"Timing: you're active":"Paused: no activity";el.dataset.on=on?"1":""}
+function timeLine(){const{all}=tAll(),t=all[stDay(Date.now())],w=tSince(all,stWeek());return `<p class="mut" style="margin:-8px 0 20px">Study time today <b>${stFmt(t?t.a+t.m:0)}</b> · this week <b>${stFmt(w.t)}</b> · <a href="#time">Study time and add minutes</a></p>`}
+function timePage(){const{per,all}=tAll(),today=stDay(Date.now());const td=all[today]||{a:0,m:0},wk=tSince(all,stWeek());
+ const d30=new Date();d30.setDate(d30.getDate()-29);const m30=tSince(all,stDay(d30)),ever=tSince(all);
+ const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setHours(12);d.setDate(d.getDate()-i);const k=stDay(d);days.push([k,d,all[k]||{a:0,m:0}])}
+ const mx=Math.max(3600,...days.map(x=>x[2].a+x[2].m));
+ const bars=days.map(([k,d,v])=>`<div class="tbar" title="${d.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})}: ${stFmt(v.a+v.m)}${v.m?` (${stFmt(v.m)} added)`:""}"><div class="tcol"><i style="height:${v.m/mx*100}%" class="tm"></i><i style="height:${v.a/mx*100}%"></i></div><span>${d.toLocaleDateString(undefined,{weekday:"narrow"})}</span></div>`).join("");
+ const rows=U.map(u=>{const s=tSince(per[u.id]);return s.t?`<tr><td><b>${u.id}</b> <span class="mut sm">${esc(u.name)}</span></td><td class="v">${stFmt(s.a)}</td><td class="v">${stFmt(s.m)}</td><td class="v"><b>${stFmt(s.t)}</b></td></tr>`:""}).join("");
+ const ents=U.flatMap(u=>(P[u.id].ml||[]).filter(e=>!e.del).map(e=>({...e,u:u.id}))).sort((a,b)=>b.d.localeCompare(a.d)||(b.at||0)-(a.at||0)).slice(0,40);
+ const lu=tUnit();
+ return `<div class="pan" style="max-width:900px"><h3>Study time</h3>
+ <p class="mut sm">The app counts time only while you're using it: moving the mouse, scrolling, typing or tapping. If you do nothing for 3 minutes it stops, and it never counts while the app is in a hidden tab or minimised. Time counts toward the unit you have open, or the last one you opened. Add time spent elsewhere, such as KnowR0 mock exams, below.</p>
+ <div class="dash" style="margin-top:14px"><div class="pan"><div class="sm mut">Today</div><div class="v">${stFmt(td.a+td.m)}</div></div><div class="pan"><div class="sm mut">This week</div><div class="v">${stFmt(wk.t)}</div></div><div class="pan"><div class="sm mut">Last 30 days</div><div class="v">${stFmt(m30.t)}</div></div><div class="pan"><div class="sm mut">All time</div><div class="v">${stFmt(ever.t)}</div></div></div>
+ <h4 style="margin:6px 0 8px">Last 14 days</h4><div class="tchart" role="img" aria-label="Study time for each of the last 14 days">${bars}</div>
+ <p class="sm mut" style="margin:6px 0 0"><span class="tkey"></span> In the app <span class="tkey tm"></span> Added by you</p>
+ <h4 style="margin:22px 0 8px">Add minutes</h4>
+ <div class="tform"><label>Unit<select id="t-u">${U.map(u=>`<option value="${u.id}" ${u.id===lu?"selected":""}>${u.id}</option>`).join("")}</select></label>
+ <label>Minutes<input id="t-m" type="number" min="1" max="600" step="1" inputmode="numeric" placeholder="e.g. 60"></label>
+ <label>Date<input id="t-d" type="date" value="${today}" max="${today}"></label>
+ <label class="tnote">What you did<input id="t-n" type="text" maxlength="80" placeholder="e.g. KnowR0 mock exam 2"></label></div>
+ <div class="row" style="margin-top:10px">${[30,60,90,120,150].map(m=>`<button type="button" data-tq="${m}">${m} min</button>`).join("")}<button type="button" class="go" data-tadd="1">Add</button><span id="t-msg" class="sm mut" role="status"></span></div>
+ ${rows?`<h4 style="margin:22px 0 8px">By unit</h4><table class="ttab"><thead><tr><th>Unit</th><th class="v">In the app</th><th class="v">Added</th><th class="v">Total</th></tr></thead><tbody>${rows}</tbody></table>`:""}
+ ${ents.length?`<h4 style="margin:22px 0 8px">Minutes you've added</h4><table class="ttab"><tbody>${ents.map(e=>`<tr><td>${new Date(e.d+"T12:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}</td><td><b>${e.u}</b></td><td>${esc(e.n||"")}</td><td class="v">${stFmt(e.m*60)}</td><td class="v"><button type="button" class="sm" data-tdel="${e.u}|${esc(e.id)}" aria-label="Delete this entry">Delete</button></td></tr>`).join("")}</tbody></table>`:""}
+ </div>`}
+app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.tq){const i=document.getElementById("t-m");if(i){i.value=d.tq;i.focus()}return}
+ if(d.tadd){const u=document.getElementById("t-u").value,m=Math.round(+document.getElementById("t-m").value),dt=document.getElementById("t-d").value,n=document.getElementById("t-n").value.trim(),msg=document.getElementById("t-msg");
+  if(!P[u]||!(m>=1&&m<=600)){msg.textContent="Enter between 1 and 600 minutes.";return}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(dt)||dt>stDay(Date.now())){msg.textContent="Pick today or an earlier date.";return}
+  (P[u].ml||(P[u].ml=[])).push({id:DEV+"-"+Date.now().toString(36),d:dt,m,n,at:Date.now()});save(u);render();const g=document.getElementById("t-msg");if(g)g.textContent="Added "+stFmt(m*60)+" to "+u+".";return}
+ if(d.tdel){const[u,id]=d.tdel.split("|");const e=(P[u]?.ml||[]).find(x=>x.id===id);if(e&&confirm("Delete this entry of "+stFmt(e.m*60)+"?")){e.del=1;save(u);render()}return}});
 app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
  if(d.open){location.hash=d.open.toLowerCase();return}
  if(d.weak){const[u,i]=d.weak.split("|");S.unit=u;S.tab="practice";S.topic=+i;location.hash=u.toLowerCase();render();return}
@@ -1054,7 +1120,7 @@ document.addEventListener("keydown",e=>{if(!S.quiz||S.quiz.done||e.target.closes
  else if(e.key==="Enter"&&S.quiz.mode==="practice"&&S.quiz.ans[S.quiz.i]!==undefined&&e.target.id!=="nextbtn"){e.preventDefault();const mc=document.querySelector("[data-mrchk]");if(mc&&!mc.disabled)mc.click();else document.getElementById("nextbtn")?.click()}
  else if(e.key==="ArrowRight"&&S.quiz.mode!=="practice"&&S.quiz.i+1<S.quiz.qs.length){S.quiz.i++;renderQuiz()}
  else if(e.key==="ArrowLeft"&&S.quiz.mode!=="practice"&&S.quiz.i>0){S.quiz.i--;renderQuiz()}});
-function route(){const raw=location.hash.slice(1);if(raw==="foot")return;const[a,b]=raw.split("/");const h=(a||"").toUpperCase();const pg=["TAX","SEARCH","GLOSSARY"].includes(h)?h:null;const nu=UM[h]?h:null;
+function route(){const raw=location.hash.slice(1);if(raw==="foot")return;const[a,b]=raw.split("/");const h=(a||"").toUpperCase();const pg=["TAX","SEARCH","GLOSSARY","TIME"].includes(h)?h:null;const nu=UM[h]?h:null;
  document.getElementById("shell").classList.remove("open");document.getElementById("scrim").hidden=true;
  if(S.quiz&&!S.quiz.done&&S.quiz.mode!=="practice"&&(pg||S.quiz.unit!==nu)){location.hash=S.quiz.unit.toLowerCase();return}
  if(pg){S.page=pg;S.quiz=null;render();scrollTo(0,0);return}S.page=null;
@@ -1072,7 +1138,7 @@ addEventListener("hashchange",route);
  sq.addEventListener("keydown",e=>{if(e.key==="Enter"){clearTimeout(st);go();sq.blur()}});
  addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();sq.focus()}});}
 function start(d){if(d&&d.S){S=Object.assign(S,d.S,{ai:{}});if(S.unit)location.hash=S.unit.toLowerCase()}
- const h=location.hash.slice(1).split("/")[0].toUpperCase();S.unit=UM[h]?h:(d&&d.S?S.unit:null);if(location.hash.slice(1).includes("/")||["TAX","SEARCH","GLOSSARY"].includes(h)){route()}else render();connect();connectAI();loadPapers();loadGuide();loadGloss()}
+ const h=location.hash.slice(1).split("/")[0].toUpperCase();S.unit=UM[h]?h:(d&&d.S?S.unit:null);if(location.hash.slice(1).includes("/")||["TAX","SEARCH","GLOSSARY","TIME"].includes(h)){route()}else render();connect();connectAI();loadPapers();loadGuide();loadGloss()}
 hot?.ready?hot.ready(d=>start(d||{})):start(hot?.data??{});
 if(syOn())setTimeout(syncNow,300);
 }
