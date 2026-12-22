@@ -205,7 +205,9 @@ footer{font-size:14px;color:var(--mut)}
 .syncst{margin-left:auto;text-align:right;max-width:260px}
 .mob{display:none}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:30}
-@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}#side{position:fixed;left:0;top:0;bottom:0;height:auto;width:min(300px,86vw);z-index:40;transform:translateX(-105%);transition:transform .2s}.shell.open #side{transform:none}.mob{display:inline-grid;place-items:center;padding:0 12px;font-size:20px}.syncst{display:none}}
+.sidehide{position:absolute;top:14px;right:10px;min-height:32px;width:32px;padding:0;border-radius:8px;font-size:18px;line-height:1;opacity:.7}.sidehide:hover{opacity:1}#side .brand{padding-right:44px}
+@media(min-width:901px){.shell.hid{grid-template-columns:minmax(0,1fr)}.shell.hid #side{display:none}.shell.hid .mob{display:inline-grid;place-items:center;padding:0 12px;font-size:20px}}
+@media(max-width:900px){.sidehide{display:none}.shell{grid-template-columns:minmax(0,1fr)}#side{position:fixed;left:0;top:0;bottom:0;height:auto;width:min(300px,86vw);z-index:40;transform:translateX(-105%);transition:transform .2s}.shell.open #side{transform:none}.mob{display:inline-grid;place-items:center;padding:0 12px;font-size:20px}.syncst{display:none}}
 .tchart{display:grid;grid-template-columns:repeat(14,1fr);gap:6px;align-items:end;height:150px}
 .tbar{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}.tbar span{font-size:12px;opacity:.7}
 .tcol{flex:1;width:100%;max-width:34px;display:flex;flex-direction:column-reverse;background:var(--soft);border-radius:6px;overflow:hidden}
@@ -657,7 +659,7 @@ function drawScale(){const el=document.getElementById("scale");
  const t=document.getElementById("tgt");if(t)t.value=String(MG)}
 const TABS=u=>u==="R06"?[["guide","Study guide"],["cases","Case studies"],["cards","Technique cards"],["glossary","Glossary"],["tax","Tax tables"]]:[["guide","Study guide"],["practice","Practice"],["mock","Mock exams"],["cards","Flashcards"],["glossary","Glossary"],["topics","Key facts"],...(u!=="R01"?[["tax","Tax tables"]]:[])];
 function side(){const el=document.getElementById("side");if(!el)return;const home=!S.unit&&!S.page;
- el.innerHTML=`<div class="brand">CII Revision<small>Diploma in Regulated Financial Planning</small></div>
+ el.innerHTML=`<button type="button" class="sidehide" data-sidehide="1" aria-label="Hide menu" title="Hide menu (press [ to toggle)">«</button><div class="brand">CII Revision<small>Diploma in Regulated Financial Planning</small></div>
  <a href="#home" ${home?'aria-current="page"':""}>Home</a><a href="#search" ${S.page==="SEARCH"?'aria-current="page"':""}>Search</a>
  <div class="lbl">My units</div>
  ${U.map(u=>{const on=S.unit===u.id&&!S.page;const v=u.id==="R06"?"":unitStats(u.id).ready+"%";const lu=u.id.toLowerCase();
@@ -1130,7 +1132,12 @@ function route(){const raw=location.hash.slice(1);if(raw==="foot")return;const[a
 addEventListener("hashchange",route);
 {const sh=document.getElementById("shell"),sc=document.getElementById("scrim"),mb=document.getElementById("menu-btn");
  const tog=o=>{sh.classList.toggle("open",o);sc.hidden=!o;mb.setAttribute("aria-expanded",String(o))};
- mb.addEventListener("click",()=>tog(!sh.classList.contains("open")));sc.addEventListener("click",()=>tog(false));
+ const wide=()=>matchMedia("(min-width:901px)").matches;
+ const hideSide=h=>{sh.classList.toggle("hid",h);try{h?localStorage.setItem("cii-side","hid"):localStorage.removeItem("cii-side")}catch(e){}mb.setAttribute("aria-label",h&&wide()?"Show menu":"Open menu");mb.title=h&&wide()?"Show menu (press [ to toggle)":""};
+ try{if(localStorage.getItem("cii-side")==="hid")hideSide(true)}catch(e){}
+ mb.addEventListener("click",()=>{if(wide()&&sh.classList.contains("hid")){hideSide(false);return}tog(!sh.classList.contains("open"))});
+ document.addEventListener("click",e=>{if(e.target.closest("[data-sidehide]"))hideSide(true)});
+ addEventListener("keydown",e=>{if(e.key==="["&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&wide()&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||"")&&!document.activeElement?.isContentEditable){hideSide(!sh.classList.contains("hid"))}});sc.addEventListener("click",()=>tog(false));
  document.getElementById("side").addEventListener("click",e=>{const lb=e.target.closest("button[data-pal],button[data-mode]");if(lb){if(lb.dataset.pal)setLook("cii-pal",lb.dataset.pal);else setLook("cii-mode",lb.dataset.mode);return}const a=e.target.closest("a");if(!a)return;tog(false);if(a.dataset.foot){e.preventDefault();document.getElementById("foot").scrollIntoView({behavior:"smooth"});return}if(a.getAttribute("href")===location.hash){e.preventDefault();route()}});
  const sq=document.getElementById("sq");let st;
  const go=()=>{S.q=sq.value;S.sall={};if(location.hash!=="#search")location.hash="search";else{S.page="SEARCH";render()}};
