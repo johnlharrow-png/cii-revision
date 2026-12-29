@@ -217,6 +217,11 @@ footer{font-size:14px;color:var(--mut)}
 .tform label{display:flex;flex-direction:column;gap:4px;font-size:13px}.tform input{min-height:36px;padding:0 8px;border-radius:8px;border:1px solid var(--ln);background:var(--pan);color:inherit;font-size:16px;width:100%;box-sizing:border-box}
 .ttab{width:100%;border-collapse:collapse}.ttab td,.ttab th{padding:7px 6px;border-bottom:1px solid var(--ln);text-align:left}.ttab .v{text-align:right}
 #stm[data-on="1"]::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#2e9b57;margin-right:6px;vertical-align:1px}
+.mkcard{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--ln)}.mkcard.mkdone{opacity:.7}.mkth{flex:0 0 120px;height:84px;border-radius:8px;overflow:hidden;border:1px solid var(--ln);display:grid;place-items:center;background:var(--bg)}.mkth img{width:100%;height:100%;object-fit:cover}.mkno{font-size:12px;color:var(--mut)}.mkbody{flex:1;min-width:0}.mkclip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px}
+.mkbig{display:block;margin:0 0 10px}.mkbig img{max-width:100%;border-radius:8px;border:1px solid var(--ln)}img.mkmiss{display:none}
+textarea.mknotes{width:100%;box-sizing:border-box;margin:6px 0 8px;padding:10px;border-radius:8px;border:1px solid var(--ln);background:var(--pan);color:inherit;font:inherit;font-size:16px}
+.mkform{grid-template-columns:110px 90px 1fr}.mkform .tfull{grid-column:1/-1}.mkform textarea{padding:8px;border-radius:8px;border:1px solid var(--ln);background:var(--pan);color:inherit;font:inherit;font-size:16px}.mkform select{min-height:36px;border-radius:8px;border:1px solid var(--ln);background:var(--pan);color:inherit}.mkchk{flex-direction:row!important;align-items:center;gap:8px!important}.mkadd summary{cursor:pointer;padding:6px 0}
+.mkzoom{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:99;display:grid;place-items:center;padding:20px}.mkzoom img{max-width:100%;max-height:90vh;border-radius:6px}.mkzoom button{position:absolute;top:14px;right:14px}
 .dash{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 22px}
 @media(max-width:760px){.dash{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .dash .pan{padding:16px 18px}.dash .v{font-size:30px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -481,7 +486,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth
 const fmtT=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 
 /* ---------- progress store ---------- */
-const blank=()=>({q:{},m:[],c:{},g:[],w:{},s:{},tm:{},ml:[]});
+const blank=()=>({q:{},m:[],c:{},g:[],w:{},s:{},tm:{},ml:[],mk:[]});
 let P={};U.forEach(u=>P[u.id]=blank());
 const LK="cii-rev-v1";
 let MG=5;try{const v=localStorage.getItem("cii-margin");if(v!==null&&v!=="")MG=+v||0}catch(e){}
@@ -495,7 +500,8 @@ function merge(a,b){const r=blank();Object.assign(r.q,a.q,b.q);for(const k in a.
  const seen=new Set();r.m=[...a.m,...b.m].filter(x=>{const k=x.d+x.s+x.n+x.at;if(seen.has(k))return false;seen.add(k);return true}).slice(-30);
  Object.assign(r.c,a.c,b.c);for(const k of new Set([...Object.keys(a.s||{}),...Object.keys(b.s||{})])){const x=(a.s||{})[k]||{},y=(b.s||{})[k]||{};r.s[k]={r:x.r||y.r?1:0,b:Math.max(x.b||0,y.b||0),n:x.n||y.n||0}}Object.assign(r.w,a.w,b.w);const gs=new Set();r.g=[...a.g,...b.g].filter(x=>!gs.has(x.id)&&gs.add(x.id)).slice(-400);
  for(const src of [a.tm||{},b.tm||{}])for(const[dv,days]of Object.entries(src)){const o=r.tm[dv]||(r.tm[dv]={});for(const[k,v]of Object.entries(days||{}))o[k]=Math.max(o[k]||0,+v||0)}
- const mi={};for(const e of [...(a.ml||[]),...(b.ml||[])]){if(!e||!e.id)continue;const x=mi[e.id];mi[e.id]=x?{...x,...e,del:x.del||e.del?1:0}:{...e}}r.ml=Object.values(mi);return r}
+ const mi={};for(const e of [...(a.ml||[]),...(b.ml||[])]){if(!e||!e.id)continue;const x=mi[e.id];mi[e.id]=x?{...x,...e,del:x.del||e.del?1:0}:{...e}}r.ml=Object.values(mi);
+ const mm={};for(const e of [...(a.mk||[]),...(b.mk||[])]){if(!e||!e.id)continue;const x=mm[e.id];mm[e.id]=x?{...((e.up||0)>=(x.up||0)?{...x,...e}:{...e,...x}),del:x.del||e.del?1:0}:{...e}}r.mk=Object.values(mm);return r}
 async function connect(){
  if(!window.claude?.use){setSync("Progress is saved in this browser. Download a backup now and then to keep it safe.");return}
  try{
@@ -668,6 +674,7 @@ function side(){const el=document.getElementById("side");if(!el)return;const hom
  <a href="#glossary" ${S.page==="GLOSSARY"?'aria-current="page"':""}>Glossary and acronyms</a>
  <a href="#tax" ${S.page==="TAX"?'aria-current="page"':""}>Tax tables 2026/27</a>
  <a href="#time" ${S.page==="TIME"?'aria-current="page"':""}><span class="nm">Study time</span><span class="pc" id="stm"></span></a>
+ <a href="#mistakes" ${S.page==="MISTAKES"?'aria-current="page"':""}><span class="nm">My mistakes</span><span class="pc">${mkCount()||""}</span></a>
  <a href="#foot" data-foot="1">Backup, sync and Claude</a>
  <div class="lbl">Colours</div><div class="pals" role="group" aria-label="Colour theme">${PALS.map(p=>`<button type="button" data-pal="${p[0]}" aria-pressed="${curPal()===p[0]}" style="--a:${p[2]};--b:${p[3]}"><i></i>${p[1]}</button>`).join("")}</div>
  <div class="modes" role="group" aria-label="Light or dark">${[["auto","Auto"],["light","Light"],["dark","Dark"]].map(m=>`<button type="button" data-mode="${m[0]}" aria-pressed="${curMode()===m[0]}">${m[1]}</button>`).join("")}</div>`}
@@ -713,6 +720,7 @@ function render(){GSEEN=new Set();const hd=document.getElementById("hdr");if(hd&
  if(S.page==="TAX"){app.innerHTML=taxView(null);snap();return}
  if(S.page==="GLOSSARY"){app.innerHTML=glossaryPage();snap();return}
  if(S.page==="TIME"){app.innerHTML=timePage();snap();return}
+ if(S.page==="MISTAKES"){app.innerHTML=mkPage();mkHydrate();snap();return}
  if(S.quiz&&!S.quiz.done)return renderQuiz();
  if(S.quiz&&S.quiz.done)return renderResult();
  if(!S.unit)return renderHome();
@@ -989,6 +997,72 @@ function timePage(){const{per,all}=tAll(),today=stDay(Date.now());const td=all[t
  ${rows?`<h4 style="margin:22px 0 8px">By unit</h4><table class="ttab"><thead><tr><th>Unit</th><th class="v">In the app</th><th class="v">Added</th><th class="v">Total</th></tr></thead><tbody>${rows}</tbody></table>`:""}
  ${ents.length?`<h4 style="margin:22px 0 8px">Minutes you've added</h4><table class="ttab"><tbody>${ents.map(e=>`<tr><td>${new Date(e.d+"T12:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}</td><td><b>${e.u}</b></td><td>${esc(e.n||"")}</td><td class="v">${stFmt(e.m*60)}</td><td class="v"><button type="button" class="sm" data-tdel="${e.u}|${esc(e.id)}" aria-label="Delete this entry">Delete</button></td></tr>`).join("")}</tbody></table>`:""}
  </div>`}
+/* ---------- my mistakes ---------- */
+const MK_DB="cii-photos";let mkDbP=null;
+function mkDb(){return mkDbP||(mkDbP=new Promise((res,rej)=>{try{const r=indexedDB.open(MK_DB,1);r.onupgradeneeded=()=>r.result.createObjectStore("p");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))}
+async function mkPut(k,blob){const db=await mkDb();return new Promise((res,rej)=>{const t=db.transaction("p","readwrite");t.objectStore("p").put(blob,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+async function mkGet(k){const db=await mkDb();return new Promise(res=>{const t=db.transaction("p","readonly"),q=t.objectStore("p").get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}
+async function mkDelPh(id,n){try{const db=await mkDb();const t=db.transaction("p","readwrite");for(let k=0;k<n;k++)t.objectStore("p").delete(id+"-"+k)}catch(e){}}
+function mkShrink(file){return new Promise(res=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=1600,s=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>res(b||file),"image/jpeg",0.82)};im.onerror=()=>{URL.revokeObjectURL(url);res(file)};im.src=url})}
+const mkUrls={};
+function mkHydrate(){document.querySelectorAll("img[data-ph]").forEach(async el=>{const k=el.dataset.ph;if(mkUrls[k]){el.src=mkUrls[k];return}const b=await mkGet(k).catch(()=>null);if(b){mkUrls[k]=URL.createObjectURL(b);el.src=mkUrls[k]}else{el.alt="Photo not on this device";el.classList.add("mkmiss")}})}
+const mkAll=()=>U.flatMap(u=>(P[u.id].mk||[]).filter(e=>!e.del).map(e=>({...e,u:u.id}))).sort((a,b)=>(b.at||0)-(a.at||0));
+const mkLearned=e=>(e.r||0)>=2;
+function mkLessonTitle(u,id){const l=lessons(u).find(x=>x.id===id);return l?l.title:""}
+function mkCount(){return mkAll().filter(e=>!mkLearned(e)).length}
+function mkReview(){const r=S.mkr,e=mkAll().find(x=>x.id===r.ids[r.i]);if(!e){S.mkr=null;return mkPage()}
+ const ph=Array.from({length:e.ph||0},(_,k)=>`<a class="mkbig" href="#" data-mkzoom="${esc(e.id)}-${k}"><img data-ph="${esc(e.id)}-${k}" alt="Photo ${k+1} of this question"></a>`).join("");
+ return `<div class="pan" style="max-width:900px"><div class="sp"><h3 style="margin:0">Review your mistakes</h3><span class="mut sm">${r.i+1} of ${r.ids.length}</span></div>
+ <p class="mut sm" style="margin:6px 0 12px"><b>${esc(e.u)}</b>${e.lo?" · LO"+esc(e.lo):""}${e.src?" · "+esc(e.src):""}</p>
+ ${ph||`<p class="mut">No photo for this one.</p>`}
+ ${e.pk?`<p class="sm" style="margin-top:10px"><span class="mut">What you picked last time:</span> ${esc(e.pk)}</p>`:""}
+ <p class="sm mut" style="margin-top:10px">Work out the answer before you look at your notes.</p>
+ ${r.show?`<label class="sm mut" for="mk-edit">Your note: the right answer and why</label><textarea id="mk-edit" class="mknotes" rows="4" maxlength="2000" placeholder="Write the right answer and why, so it's here next time.">${esc(e.n||"")}</textarea><div class="row"><button type="button" class="sm" data-mksave="1">Save note</button><span id="mk-smsg" class="sm mut" role="status"></span></div>${e.les?`<p class="sm" style="margin-top:8px"><button type="button" data-golesson="${esc(e.u)}|${esc(e.les)}">Open lesson ${esc(e.les)} ${esc(mkLessonTitle(e.u,e.les))}</button></p>`:""}
+ <div class="row" style="margin-top:12px"><button type="button" class="go" data-mkgot="1">I got it right</button><button type="button" data-mkgot="0">Still getting it wrong</button><button type="button" data-mkend="1">Stop reviewing</button></div>`:`<div class="row" style="margin-top:12px"><button type="button" class="go" data-mkshow="1">Show my note</button><button type="button" data-mkend="1">Stop reviewing</button></div>`}
+ <p class="sm mut" style="margin-top:12px">Get one right twice in a row and it is marked as learned and leaves the review list.</p></div>`}
+function mkPage(){if(S.mkr)return mkReview();
+ const all=mkAll(),due=all.filter(e=>!mkLearned(e)),lu=tUnit();
+ const card=e=>`<div class="mkcard${mkLearned(e)?" mkdone":""}">${e.ph?`<a href="#" data-mkzoom="${esc(e.id)}-0" class="mkth"><img data-ph="${esc(e.id)}-0" alt="Photo of this question"></a>`:`<div class="mkth mkno">No photo</div>`}
+  <div class="mkbody"><div><b>${esc(e.u)}</b>${e.lo?" · LO"+esc(e.lo):""}${e.src?` · <span>${esc(e.src)}</span>`:""}${mkLearned(e)?' <span class="okc sm">Learned</span>':e.seen?` <span class="mut sm">${e.r||0} right in a row</span>`:""}</div>
+  ${e.n?`<div class="sm mut mkclip">${esc(e.n)}</div>`:""}
+  <div class="row" style="margin-top:6px"><button type="button" class="sm" data-mkone="${esc(e.u)}|${esc(e.id)}">Review</button>${e.les?`<button type="button" class="sm" data-golesson="${esc(e.u)}|${esc(e.les)}">Lesson ${esc(e.les)}</button>`:""}<button type="button" class="sm" data-mkdel="${esc(e.u)}|${esc(e.id)}">Delete</button></div></div></div>`;
+ const lesOpts=u=>lessons(u).map(l=>`<option value="${esc(l.id)}">${esc(l.id)} ${esc(l.title)}</option>`).join("");
+ return `<div style="max-width:900px"><h2 style="margin-top:8px">My mistakes</h2>
+ <p class="mut">Keep the questions you got wrong in other mock exams in one place, and go over just those, without working through a whole mock again.</p>
+ <div class="pan"><h3>Your mistake log</h3>
+ <p class="mut sm">Add a photo or screenshot of a question you got wrong, with a note of the right answer and why. Then review them as flashcards: you see the question, work out the answer, then check your note. Your notes sync with your other devices; the photos stay on this device only.</p>
+ <div class="row" style="margin:8px 0 14px"><button type="button" class="go" data-mkrev="due" ${due.length?"":"disabled"}>Review ${due.length} not yet learned</button><button type="button" data-mkrev="all" ${all.length?"":"disabled"}>Review all ${all.length}</button></div>
+ <details ${all.length?"":"open"} class="mkadd"><summary><b>Add a mistake</b></summary>
+ <div class="tform mkform"><label>Unit<select id="mk-u">${U.map(u=>`<option value="${u.id}" ${u.id===lu?"selected":""}>${u.id}</option>`).join("")}</select></label>
+ <label>LO<input id="mk-lo" type="text" maxlength="3" inputmode="numeric" placeholder="e.g. 7"></label>
+ <label class="tnote">Where it's from<input id="mk-src" type="text" maxlength="60" placeholder="e.g. Mock 3"></label>
+ <label class="tfull">Photos or screenshots (you can pick several at once)<input id="mk-ph" type="file" accept="image/*" multiple></label>
+ <label class="tfull mkchk"><input id="mk-sep" type="checkbox" checked> Save each photo as a separate question (untick if they're all one question)</label>
+ <label class="tfull">What you picked (optional)<input id="mk-pk" type="text" maxlength="160" placeholder="e.g. A and C"></label>
+ <label class="tfull">The right answer and why (optional, you can add it later)<textarea id="mk-n" rows="4" maxlength="2000" placeholder="e.g. Promotions for life and pensions are kept 6 years; suitability records 5 years."></textarea></label>
+ <label class="tfull">Lesson to go back to (optional)<select id="mk-les"><option value="">None</option>${lesOpts(lu)}</select></label></div>
+ <div class="row" style="margin-top:10px"><button type="button" class="go" data-mkadd="1">Save mistake</button><span id="mk-msg" class="sm mut" role="status"></span></div></details>
+ ${all.length?`<div class="mklist">${all.map(card).join("")}</div>`:""}</div>
+ <p class="sm mut">Questions you get wrong in this app are kept too: on any unit's Practice tab, choose "Weak and unseen".</p></div>`}
+function mkFind(u,id){return (P[u]?.mk||[]).find(x=>x.id===id)}
+document.addEventListener("change",e=>{if(e.target.id==="mk-u"){const s=document.getElementById("mk-les");if(s)s.innerHTML=`<option value="">None</option>`+lessons(e.target.value).map(l=>`<option value="${esc(l.id)}">${esc(l.id)} ${esc(l.title)}</option>`).join("")}});
+app.addEventListener("click",async e=>{const a=e.target.closest("[data-mkzoom]");if(a){e.preventDefault();const k=a.dataset.mkzoom;const b=mkUrls[k];if(b){const w=document.createElement("div");w.className="mkzoom";w.innerHTML=`<img src="${b}" alt="Photo, enlarged"><button type="button" aria-label="Close">Close</button>`;w.addEventListener("click",()=>w.remove());document.body.appendChild(w)}return}
+ const btn=e.target.closest("button");if(!btn)return;const d=btn.dataset;
+ if(d.mkadd){const u=document.getElementById("mk-u").value,lo=document.getElementById("mk-lo").value.trim().replace(/\D/g,""),src=document.getElementById("mk-src").value.trim(),pk=document.getElementById("mk-pk").value.trim(),n=document.getElementById("mk-n").value.trim(),les=document.getElementById("mk-les").value,files=[...(document.getElementById("mk-ph").files||[])].slice(0,6),msg=document.getElementById("mk-msg");
+  if(!P[u])return;if(!files.length&&!n&&!src){msg.textContent="Add a photo or a note first.";return}
+  const sep=files.length>1&&document.getElementById("mk-sep")?.checked;btn.disabled=true;msg.textContent=files.length?"Saving photos…":"Saving…";
+  const groups=sep?files.map(f=>[f]):[files];let made=0,fail=0;const arr=P[u].mk||(P[u].mk=[]);
+  for(let gi=0;gi<groups.length;gi++){const id=DEV+"-"+(Date.now()+gi).toString(36)+gi;let ph=0;
+   for(const f of groups[gi]){try{const b=await mkShrink(f);await mkPut(id+"-"+ph,b);ph++}catch(err){fail++}}
+   if(!ph&&groups[gi].length&&!n&&!src)continue;const now=Date.now()+gi;arr.push({id,src,lo,pk,n,les,ph,at:now,up:now,r:0,seen:0});made++}
+  save(u);render();const g=document.getElementById("mk-msg");if(g)g.textContent=(made===1?"Saved 1 question":"Saved "+made+" questions")+" to your "+u+" log."+(fail?" "+fail+" photo(s) couldn't be saved on this device.":"");return}
+ if(d.mksave){const r=S.mkr;const e0=r&&mkAll().find(x=>x.id===r.ids[r.i]);const x=e0&&mkFind(e0.u,e0.id);const t=document.getElementById("mk-edit");if(x&&t){x.n=t.value.trim().slice(0,2000);x.up=Date.now();save(e0.u);render();const m=document.getElementById("mk-smsg");if(m)m.textContent="Note saved."}return}
+ if(d.mkdel){const[u,id]=d.mkdel.split("|");const x=mkFind(u,id);if(x&&confirm("Delete this mistake and its photos from your log?")){mkDelPh(x.id,x.ph||0);x.del=1;x.up=Date.now();save(u);render()}return}
+ if(d.mkrev){const ids=(d.mkrev==="all"?mkAll():mkAll().filter(x=>!mkLearned(x))).map(x=>x.id);if(!ids.length)return;S.mkr={ids:shuffle(ids),i:0,show:false};render();scrollTo(0,0);return}
+ if(d.mkone){const[,id]=d.mkone.split("|");S.mkr={ids:[id],i:0,show:false};render();scrollTo(0,0);return}
+ if(d.mkshow){if(S.mkr){S.mkr.show=true;render()}return}
+ if(d.mkend){S.mkr=null;render();return}
+ if(d.mkgot!==undefined){const r=S.mkr;if(!r)return;const e0=mkAll().find(x=>x.id===r.ids[r.i]);const x=e0&&mkFind(e0.u,e0.id);if(x){x.r=d.mkgot==="1"?(x.r||0)+1:0;x.seen=(x.seen||0)+1;x.up=Date.now();save(e0.u)}r.i++;r.show=false;if(r.i>=r.ids.length){S.mkr=null}render();scrollTo(0,0);return}});
 app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
  if(d.tq){const i=document.getElementById("t-m");if(i){i.value=d.tq;i.focus()}return}
  if(d.tadd){const u=document.getElementById("t-u").value,m=Math.round(+document.getElementById("t-m").value),dt=document.getElementById("t-d").value,n=document.getElementById("t-n").value.trim(),msg=document.getElementById("t-msg");
@@ -1122,7 +1196,7 @@ document.addEventListener("keydown",e=>{if(!S.quiz||S.quiz.done||e.target.closes
  else if(e.key==="Enter"&&S.quiz.mode==="practice"&&S.quiz.ans[S.quiz.i]!==undefined&&e.target.id!=="nextbtn"){e.preventDefault();const mc=document.querySelector("[data-mrchk]");if(mc&&!mc.disabled)mc.click();else document.getElementById("nextbtn")?.click()}
  else if(e.key==="ArrowRight"&&S.quiz.mode!=="practice"&&S.quiz.i+1<S.quiz.qs.length){S.quiz.i++;renderQuiz()}
  else if(e.key==="ArrowLeft"&&S.quiz.mode!=="practice"&&S.quiz.i>0){S.quiz.i--;renderQuiz()}});
-function route(){const raw=location.hash.slice(1);if(raw==="foot")return;const[a,b]=raw.split("/");const h=(a||"").toUpperCase();const pg=["TAX","SEARCH","GLOSSARY","TIME"].includes(h)?h:null;const nu=UM[h]?h:null;
+function route(){const raw=location.hash.slice(1);if(raw==="foot")return;const[a,b]=raw.split("/");const h=(a||"").toUpperCase();const pg=["TAX","SEARCH","GLOSSARY","TIME","MISTAKES"].includes(h)?h:null;const nu=UM[h]?h:null;
  document.getElementById("shell").classList.remove("open");document.getElementById("scrim").hidden=true;
  if(S.quiz&&!S.quiz.done&&S.quiz.mode!=="practice"&&(pg||S.quiz.unit!==nu)){location.hash=S.quiz.unit.toLowerCase();return}
  if(pg){S.page=pg;S.quiz=null;render();scrollTo(0,0);return}S.page=null;
@@ -1145,7 +1219,7 @@ addEventListener("hashchange",route);
  sq.addEventListener("keydown",e=>{if(e.key==="Enter"){clearTimeout(st);go();sq.blur()}});
  addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();sq.focus()}});}
 function start(d){if(d&&d.S){S=Object.assign(S,d.S,{ai:{}});if(S.unit)location.hash=S.unit.toLowerCase()}
- const h=location.hash.slice(1).split("/")[0].toUpperCase();S.unit=UM[h]?h:(d&&d.S?S.unit:null);if(location.hash.slice(1).includes("/")||["TAX","SEARCH","GLOSSARY","TIME"].includes(h)){route()}else render();connect();connectAI();loadPapers();loadGuide();loadGloss()}
+ const h=location.hash.slice(1).split("/")[0].toUpperCase();S.unit=UM[h]?h:(d&&d.S?S.unit:null);if(location.hash.slice(1).includes("/")||["TAX","SEARCH","GLOSSARY","TIME","MISTAKES"].includes(h)){route()}else render();connect();connectAI();loadPapers();loadGuide();loadGloss()}
 hot?.ready?hot.ready(d=>start(d||{})):start(hot?.data??{});
 if(syOn())setTimeout(syncNow,300);
 }
