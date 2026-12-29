@@ -1011,14 +1011,14 @@ const mkLearned=e=>(e.r||0)>=2;
 function mkLessonTitle(u,id){const l=lessons(u).find(x=>x.id===id);return l?l.title:""}
 function mkCount(){return mkAll().filter(e=>!mkLearned(e)).length}
 function mkReview(){const r=S.mkr,e=mkAll().find(x=>x.id===r.ids[r.i]);if(!e){S.mkr=null;return mkPage()}
- const ph=Array.from({length:e.ph||0},(_,k)=>`<a class="mkbig" href="#" data-mkzoom="${esc(e.id)}-${k}"><img data-ph="${esc(e.id)}-${k}" alt="Photo ${k+1} of this question"></a>`).join("");
+ const big=k=>`<a class="mkbig" href="#" data-mkzoom="${esc(e.id)}-${k}"><img data-ph="${esc(e.id)}-${k}" alt="${k?"Answer photo":"Question photo"}"></a>`,ph=e.ph?big(0):"",ans=Array.from({length:Math.max(0,(e.ph||0)-1)},(_,k)=>big(k+1)).join("");
  return `<div class="pan" style="max-width:900px"><div class="sp"><h3 style="margin:0">Review your mistakes</h3><span class="mut sm">${r.i+1} of ${r.ids.length}</span></div>
  <p class="mut sm" style="margin:6px 0 12px"><b>${esc(e.u)}</b>${e.lo?" · LO"+esc(e.lo):""}${e.src?" · "+esc(e.src):""}</p>
  ${ph||`<p class="mut">No photo for this one.</p>`}
  ${e.pk?`<p class="sm" style="margin-top:10px"><span class="mut">What you picked last time:</span> ${esc(e.pk)}</p>`:""}
- <p class="sm mut" style="margin-top:10px">Work out the answer before you look at your notes.</p>
- ${r.show?`<label class="sm mut" for="mk-edit">Your note: the right answer and why</label><textarea id="mk-edit" class="mknotes" rows="4" maxlength="2000" placeholder="Write the right answer and why, so it's here next time.">${esc(e.n||"")}</textarea><div class="row"><button type="button" class="sm" data-mksave="1">Save note</button><span id="mk-smsg" class="sm mut" role="status"></span></div>${e.les?`<p class="sm" style="margin-top:8px"><button type="button" data-golesson="${esc(e.u)}|${esc(e.les)}">Open lesson ${esc(e.les)} ${esc(mkLessonTitle(e.u,e.les))}</button></p>`:""}
- <div class="row" style="margin-top:12px"><button type="button" class="go" data-mkgot="1">I got it right</button><button type="button" data-mkgot="0">Still getting it wrong</button><button type="button" data-mkend="1">Stop reviewing</button></div>`:`<div class="row" style="margin-top:12px"><button type="button" class="go" data-mkshow="1">Show my note</button><button type="button" data-mkend="1">Stop reviewing</button></div>`}
+ <p class="sm mut" style="margin-top:10px">Work out the answer before you reveal it.</p>
+ ${r.show?`${ans?`<p class="sm mut" style="margin:12px 0 6px"><b>Answer</b></p>${ans}`:""}<label class="sm mut" for="mk-edit">Your note: the right answer and why</label><textarea id="mk-edit" class="mknotes" rows="4" maxlength="2000" placeholder="Write the right answer and why, so it's here next time.">${esc(e.n||"")}</textarea><div class="row"><button type="button" class="sm" data-mksave="1">Save note</button><span id="mk-smsg" class="sm mut" role="status"></span></div>${e.les?`<p class="sm" style="margin-top:8px"><button type="button" data-golesson="${esc(e.u)}|${esc(e.les)}">Open lesson ${esc(e.les)} ${esc(mkLessonTitle(e.u,e.les))}</button></p>`:""}
+ <div class="row" style="margin-top:12px"><button type="button" class="go" data-mkgot="1">I got it right</button><button type="button" data-mkgot="0">Still getting it wrong</button><button type="button" data-mkend="1">Stop reviewing</button></div>`:`<div class="row" style="margin-top:12px"><button type="button" class="go" data-mkshow="1">${(e.ph||0)>1?"Show answer":"Show my note"}</button><button type="button" data-mkend="1">Stop reviewing</button></div>`}
  <p class="sm mut" style="margin-top:12px">Get one right twice in a row and it is marked as learned and leaves the review list.</p></div>`}
 function mkPage(){if(S.mkr)return mkReview();
  const all=mkAll(),due=all.filter(e=>!mkLearned(e)),lu=tUnit();
@@ -1030,14 +1030,14 @@ function mkPage(){if(S.mkr)return mkReview();
  return `<div style="max-width:900px"><h2 style="margin-top:8px">My mistakes</h2>
  <p class="mut">Keep the questions you got wrong in other mock exams in one place, and go over just those, without working through a whole mock again.</p>
  <div class="pan"><h3>Your mistake log</h3>
- <p class="mut sm">Add a photo or screenshot of a question you got wrong, with a note of the right answer and why. Then review them as flashcards: you see the question, work out the answer, then check your note. Your notes sync with your other devices; the photos stay on this device only.</p>
+ <p class="mut sm">Add screenshots of the questions you got wrong, no typing needed. For the answer, also screenshot the explanation screen you get after submitting, and choose "pairs" below: the answer stays hidden until you reveal it, like the back of a flashcard. Notes are optional. Your notes sync with your other devices; the photos stay on this device only.</p>
  <div class="row" style="margin:8px 0 14px"><button type="button" class="go" data-mkrev="due" ${due.length?"":"disabled"}>Review ${due.length} not yet learned</button><button type="button" data-mkrev="all" ${all.length?"":"disabled"}>Review all ${all.length}</button></div>
  <details ${all.length?"":"open"} class="mkadd"><summary><b>Add a mistake</b></summary>
  <div class="tform mkform"><label>Unit<select id="mk-u">${U.map(u=>`<option value="${u.id}" ${u.id===lu?"selected":""}>${u.id}</option>`).join("")}</select></label>
  <label>LO<input id="mk-lo" type="text" maxlength="3" inputmode="numeric" placeholder="e.g. 7"></label>
  <label class="tnote">Where it's from<input id="mk-src" type="text" maxlength="60" placeholder="e.g. Mock 3"></label>
  <label class="tfull">Photos or screenshots (you can pick several at once)<input id="mk-ph" type="file" accept="image/*" multiple></label>
- <label class="tfull mkchk"><input id="mk-sep" type="checkbox" checked> Save each photo as a separate question (untick if they're all one question)</label>
+ <label class="tfull">If you pick several photos<select id="mk-grp"><option value="sep">Each photo is a separate question</option><option value="pair">They come in pairs: a question, then its answer screen</option><option value="one">They are all one question (first photo is the question, the rest are the answer)</option></select></label>
  <label class="tfull">What you picked (optional)<input id="mk-pk" type="text" maxlength="160" placeholder="e.g. A and C"></label>
  <label class="tfull">The right answer and why (optional, you can add it later)<textarea id="mk-n" rows="4" maxlength="2000" placeholder="e.g. Promotions for life and pensions are kept 6 years; suitability records 5 years."></textarea></label>
  <label class="tfull">Lesson to go back to (optional)<select id="mk-les"><option value="">None</option>${lesOpts(lu)}</select></label></div>
@@ -1048,12 +1048,12 @@ function mkFind(u,id){return (P[u]?.mk||[]).find(x=>x.id===id)}
 document.addEventListener("change",e=>{if(e.target.id==="mk-u"){const s=document.getElementById("mk-les");if(s)s.innerHTML=`<option value="">None</option>`+lessons(e.target.value).map(l=>`<option value="${esc(l.id)}">${esc(l.id)} ${esc(l.title)}</option>`).join("")}});
 app.addEventListener("click",async e=>{const a=e.target.closest("[data-mkzoom]");if(a){e.preventDefault();const k=a.dataset.mkzoom;const b=mkUrls[k];if(b){const w=document.createElement("div");w.className="mkzoom";w.innerHTML=`<img src="${b}" alt="Photo, enlarged"><button type="button" aria-label="Close">Close</button>`;w.addEventListener("click",()=>w.remove());document.body.appendChild(w)}return}
  const btn=e.target.closest("button");if(!btn)return;const d=btn.dataset;
- if(d.mkadd){const u=document.getElementById("mk-u").value,lo=document.getElementById("mk-lo").value.trim().replace(/\D/g,""),src=document.getElementById("mk-src").value.trim(),pk=document.getElementById("mk-pk").value.trim(),n=document.getElementById("mk-n").value.trim(),les=document.getElementById("mk-les").value,files=[...(document.getElementById("mk-ph").files||[])].slice(0,6),msg=document.getElementById("mk-msg");
+ if(d.mkadd){const u=document.getElementById("mk-u").value,lo=document.getElementById("mk-lo").value.trim().replace(/\D/g,""),src=document.getElementById("mk-src").value.trim(),pk=document.getElementById("mk-pk").value.trim(),n=document.getElementById("mk-n").value.trim(),les=document.getElementById("mk-les").value,files=[...(document.getElementById("mk-ph").files||[])].slice(0,200),msg=document.getElementById("mk-msg");
   if(!P[u])return;if(!files.length&&!n&&!src){msg.textContent="Add a photo or a note first.";return}
-  const sep=files.length>1&&document.getElementById("mk-sep")?.checked;btn.disabled=true;msg.textContent=files.length?"Saving photos…":"Saving…";
-  const groups=sep?files.map(f=>[f]):[files];let made=0,fail=0;const arr=P[u].mk||(P[u].mk=[]);
+  const grp=document.getElementById("mk-grp")?.value||"sep";btn.disabled=true;msg.textContent=files.length?"Saving photos…":"Saving…";
+  const groups=files.length<2||grp==="one"?[files]:grp==="pair"?files.reduce((g,f,i)=>(i%2?g[g.length-1].push(f):g.push([f]),g),[]):files.map(f=>[f]);let made=0,fail=0,done=0;const arr=P[u].mk||(P[u].mk=[]);
   for(let gi=0;gi<groups.length;gi++){const id=DEV+"-"+(Date.now()+gi).toString(36)+gi;let ph=0;
-   for(const f of groups[gi]){try{const b=await mkShrink(f);await mkPut(id+"-"+ph,b);ph++}catch(err){fail++}}
+   for(const f of groups[gi]){done++;msg.textContent="Saving photo "+done+" of "+files.length+"…";try{const b=await mkShrink(f);await mkPut(id+"-"+ph,b);ph++}catch(err){fail++}}
    if(!ph&&groups[gi].length&&!n&&!src)continue;const now=Date.now()+gi;arr.push({id,src,lo,pk,n,les,ph,at:now,up:now,r:0,seen:0});made++}
   save(u);render();const g=document.getElementById("mk-msg");if(g)g.textContent=(made===1?"Saved 1 question":"Saved "+made+" questions")+" to your "+u+" log."+(fail?" "+fail+" photo(s) couldn't be saved on this device.":"");return}
  if(d.mksave){const r=S.mkr;const e0=r&&mkAll().find(x=>x.id===r.ids[r.i]);const x=e0&&mkFind(e0.u,e0.id);const t=document.getElementById("mk-edit");if(x&&t){x.n=t.value.trim().slice(0,2000);x.up=Date.now();save(e0.u);render();const m=document.getElementById("mk-smsg");if(m)m.textContent="Note saved."}return}
